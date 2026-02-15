@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CloudDecoration } from '@/components/decorations/CloudDecoration';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { mockCloudFunction } from '@/lib/api';
 import {
   Dialog,
@@ -20,6 +20,27 @@ function Email() {
   const [hasSent, setHasSent] = useState(() => {
     return localStorage.getItem('emailSent') === 'true';
   });
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  
+  // 检查登录状态
+  useEffect(() => {
+    const checkLoginStatus = () => {
+      const userInfo = localStorage.getItem('userInfo');
+      setIsLoggedIn(!!userInfo);
+    };
+    
+    checkLoginStatus();
+    
+    // 监听存储变化，确保登录状态同步
+    const handleStorageChange = () => {
+      checkLoginStatus();
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
 
   const validateEmail = (value: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -111,102 +132,123 @@ function Email() {
         </div>
 
         <div className="max-w-2xl mx-auto">
-          {hasSent && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6 animate-fade-in">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5 text-yellow-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                  <p className="text-yellow-800 text-sm">您已经发送过一封匿名信，每个用户只能发送一次。</p>
-                </div>
-                <button
-                  onClick={handleReset}
-                  className="px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 text-sm rounded-lg transition-colors"
-                >
-                  重置
-                </button>
+          {/* 未登录提示 */}
+          {!isLoggedIn ? (
+            <div className="bg-white rounded-xl p-8 shadow-sm animate-fade-in text-center">
+              <div className="mb-6">
+                <svg className="w-16 h-16 text-primary mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
               </div>
+              <h3 className="text-xl font-bold mb-4">请先登录</h3>
+              <p className="text-muted-foreground mb-6">匿名信功能仅对登录用户开放，请先登录后再使用。</p>
+              <Link 
+                to="/login" 
+                className="inline-block px-8 py-4 rounded-full font-bold bg-primary text-white hover:bg-primary/90 transition-colors"
+              >
+                去登录
+              </Link>
             </div>
-          )}
-          
-          <div className="bg-white rounded-xl p-6 sm:p-8 shadow-sm animate-fade-in mb-8">
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">收件人邮箱</label>
-                <input 
-                  type="email" 
-                  value={email}
-                  onChange={handleEmailChange}
-                  className={`w-full p-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${emailError ? 'border-red-500' : 'border-border'}`}
-                  placeholder="请输入收件人邮箱地址"
-                />
-                {emailError && (
-                  <p className="text-red-500 text-sm mt-1">{emailError}</p>
+          ) : (
+            <>
+              {hasSent && (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6 animate-fade-in">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <svg className="w-5 h-5 text-yellow-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                      </svg>
+                      <p className="text-yellow-800 text-sm">您已经发送过一封匿名信，每个用户只能发送一次。</p>
+                    </div>
+                    <button
+                      onClick={handleReset}
+                      className="px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 text-sm rounded-lg transition-colors"
+                    >
+                      重置
+                    </button>
+                  </div>
+                </div>
+              )}
+              
+              <div className="bg-white rounded-xl p-6 sm:p-8 shadow-sm animate-fade-in mb-8">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">收件人邮箱</label>
+                    <input 
+                      type="email" 
+                      value={email}
+                      onChange={handleEmailChange}
+                      className={`w-full p-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${emailError ? 'border-red-500' : 'border-border'}`}
+                      placeholder="请输入收件人邮箱地址"
+                    />
+                    {emailError && (
+                      <p className="text-red-500 text-sm mt-1">{emailError}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">主题</label>
+                    <input 
+                      type="text" 
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      className="w-full p-4 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      placeholder="信件主题"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">内容</label>
+                    <textarea 
+                      className="w-full p-4 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[200px] resize-none"
+                      placeholder="在这里写下你的心声..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in mb-8">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    checked={agreed}
+                    onChange={(e) => setAgreed(e.target.checked)}
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span className="text-sm text-muted-foreground leading-relaxed">
+                    我已阅读、理解并同意
+                    <button 
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setShowAgreement(true);
+                      }}
+                      className="text-primary hover:underline ml-1"
+                    >
+                      《匿名信函服务使用协议》（V1.0）
+                    </button>
+                  </span>
+                </label>
+              </div>
+
+              <div className="text-center">
+                <button 
+                  onClick={handleSend}
+                  disabled={!agreed || hasSent || isSending || !email || emailError}
+                  className={`px-8 py-4 rounded-full font-bold transition-colors ${(!agreed || hasSent || !email || emailError) ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-primary text-white hover:bg-primary/90'}`}
+                >
+                  {isSending ? '发送中...' : (hasSent ? '已发送' : '发送')}
+                </button>
+                
+                {hasSent && (
+                  <button 
+                    onClick={handleReset}
+                    className="ml-4 px-6 py-4 rounded-full font-bold bg-accent text-foreground hover:bg-accent/90 transition-colors"
+                  >
+                    重置
+                  </button>
                 )}
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">主题</label>
-                <input 
-                  type="text" 
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className="w-full p-4 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  placeholder="信件主题"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">内容</label>
-                <textarea 
-                  className="w-full p-4 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[200px] resize-none"
-                  placeholder="在这里写下你的心声..."
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in mb-8">
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input 
-                type="checkbox" 
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
-              />
-              <span className="text-sm text-muted-foreground leading-relaxed">
-                我已阅读、理解并同意
-                <button 
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setShowAgreement(true);
-                  }}
-                  className="text-primary hover:underline ml-1"
-                >
-                  《匿名信函服务使用协议》（V1.0）
-                </button>
-              </span>
-            </label>
-          </div>
-
-          <div className="text-center">
-            <button 
-              onClick={handleSend}
-              disabled={!agreed || hasSent || isSending || !email || emailError}
-              className={`px-8 py-4 rounded-full font-bold transition-colors ${(!agreed || hasSent || !email || emailError) ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-primary text-white hover:bg-primary/90'}`}
-            >
-              {isSending ? '发送中...' : (hasSent ? '已发送' : '发送')}
-            </button>
-            
-            {hasSent && (
-              <button 
-                onClick={handleReset}
-                className="ml-4 px-6 py-4 rounded-full font-bold bg-accent text-foreground hover:bg-accent/90 transition-colors"
-              >
-                重置
-              </button>
-            )}
-          </div>
+            </>
+          )}
         </div>
 
         {/* 协议弹窗 */}
