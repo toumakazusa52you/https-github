@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import useLedgerStore from '@/hooks/useLedgerStore';
 import { CloudDecoration } from '@/components/decorations/CloudDecoration';
 
@@ -34,6 +34,28 @@ function Ledger() {
   const [showFullAmount, setShowFullAmount] = useState(false);
   const [showFullAmountList, setShowFullAmountList] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; name: string } | null>(null);
+  
+  // 创建ref来引用初始金额输入框
+  const initialAmountInputRef = useRef<HTMLInputElement>(null);
+  
+  // 在组件挂载后添加原生DOM事件监听器
+  useEffect(() => {
+    const inputElement = initialAmountInputRef.current;
+    if (inputElement) {
+      const handleWheel = (e: WheelEvent) => {
+        // 完全阻止滚轮事件
+        e.stopPropagation();
+        e.preventDefault();
+      };
+      
+      inputElement.addEventListener('wheel', handleWheel, { passive: false });
+      
+      // 清理事件监听器
+      return () => {
+        inputElement.removeEventListener('wheel', handleWheel);
+      };
+    }
+  }, []);
 
   const handleAdd = async () => {
     if (!name || !amount) return;
@@ -121,10 +143,10 @@ function Ledger() {
           <div className="mb-8 p-4 bg-card rounded-xl border border-border animate-fade-in">
             <h2 className="text-xl font-bold mb-4 font-serif text-foreground">初始金额</h2>
             <input
+              ref={initialAmountInputRef}
               type="number"
               value={initialAmount}
               onChange={handleInitialAmountChange}
-              onWheel={(e) => e.currentTarget.blur()}
               className="border border-border px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
               placeholder="输入初始金额"
             />
