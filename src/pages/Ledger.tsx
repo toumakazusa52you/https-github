@@ -200,7 +200,7 @@ function Ledger() {
 
           <div className="mb-8 p-6 bg-card rounded-xl border border-border bat-pattern animate-fade-in">
             <h2 className="text-2xl font-bold mb-4 font-serif text-foreground">添加记录</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <input
                 type="text"
                 value={name}
@@ -230,22 +230,30 @@ function Ledger() {
                 <option value={RECORD_TYPE.INCOME}>收入</option>
                 <option value={RECORD_TYPE.EXPENSE}>支出</option>
               </select>
-              <input
-                type="datetime-local"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className="border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
-              />
+              <div className="relative">
+                {!time && (
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none text-sm select-none">
+                    选择时间
+                  </span>
+                )}
+                <input
+                  type="datetime-local"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  className="w-full border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
+                  style={{ color: time ? 'inherit' : 'transparent' }}
+                />
+              </div>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background md:col-span-2"
+                className="border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background col-span-2"
                 placeholder="输入备注（可选）"
               />
               <button
                 onClick={handleAdd}
-                className="bg-primary text-primary-foreground px-4 py-3 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium md:col-span-2 hover:shadow-lg"
+                className="bg-primary text-primary-foreground px-4 py-3 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium col-span-2 hover:shadow-lg"
               >
                 添加记录
               </button>

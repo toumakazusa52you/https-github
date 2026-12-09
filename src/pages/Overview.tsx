@@ -286,6 +286,10 @@ function Overview() {
                     <span className="text-primary font-bold">•</span>
                     <span><strong>一封匿名信</strong>：那些不敢当面说的话，这里帮你传达，情感表达新方式</span>
                   </li>
+                  <li className="flex items-start gap-3">
+                    <span className="text-primary font-bold">•</span>
+                    <span><strong>新春挑战</strong>：三档任务自由勾选，打卡记录年味瞬间，还能拍照存档留纪念</span>
+                  </li>
                 </ul>
               </div>
             </div>
