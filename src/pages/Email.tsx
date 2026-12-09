@@ -439,45 +439,45 @@ function Email() {
                 <DialogTitle>《匿名信函服务使用协议》</DialogTitle>
                 <DialogDescription>协议版本号：V1.0 | 发布日期：2026年12月9日</DialogDescription>
               </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <p className="text-muted-foreground">
-                  在您（下称"用户"或"您"）使用匿名信函服务（下称"本服务"）前，请务必审慎阅读、充分理解本协议全部条款，特别是关于责任限制、用户义务及争议解决的内容。您通过勾选、点击确认等主动行为完成发送流程，即视为您已<strong>完全理解、确认同意并承诺遵守</strong>本协议的全部约定。
+              <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
+                <p>
+                  在您（下称"用户"或"您"）使用匿名信函服务（下称"本服务"）前，请务必审慎阅读、充分理解本协议全部条款，特别是关于责任限制、用户义务及争议解决的内容。您通过勾选、点击确认等主动行为完成发送流程，即视为您已完全理解、确认同意并承诺遵守本协议的全部约定。
                 </p>
 
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold mb-2">第一条 服务确认与用户资格</h3>
-                    <div className="space-y-2 text-muted-foreground">
-                      <p>1.1 本服务为用户提供通过互联网向指定电子邮箱发送匿名信函的技术通道。服务提供方是<strong>中立的技术服务提供者</strong>。</p>
-                      <p>1.2 <strong>您确认并保证</strong>：您是具有完全民事行为能力的自然人。若您不具备前述资格，请勿使用本服务。</p>
-                      <p>1.3 您理解，本服务的"匿名"特性指技术层面隐去您的身份标识，这<strong>不能免除</strong>您作为信息内容发布者应承担的全部法律责任。</p>
+                    <h3 className="font-semibold mb-2 text-foreground">第一条 服务确认与用户资格</h3>
+                    <div className="space-y-2">
+                      <p>1.1 本服务为新春限时、免费非盈利项目，为用户提供通过互联网向指定电子邮箱发送匿名信函的技术通道。服务提供方为Tsiwy，是中立的技术服务提供者。</p>
+                      <p>1.2 您确认并保证：您是具有完全民事行为能力的自然人。若您不具备前述资格，请勿使用本服务。</p>
+                      <p>1.3 您理解，本服务的"匿名"特性指技术层面对外隐去您的身份标识，Tsiwy后台将留存您提交的手机号、收件邮箱、信件全文，留存信息仅用于违规内容核查、固定违规证据，不会用于其他无关用途；该匿名特性不能免除您作为信息内容发布者应承担的全部法律责任。</p>
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="font-semibold mb-2">第二条 发送者的保证与承诺（核心义务）</h3>
-                    <div className="space-y-2 text-muted-foreground">
-                      <p>2.1 <strong>绝对合法合规</strong>：不违反任何现行法律、法规、规章、政策及规范性文件，不涉及任何违反公序良俗的内容。</p>
-                      <p>2.2 <strong>尊重他人权利</strong>：不侵犯任何第三方的知识产权、名誉权、隐私权、肖像权、商业秘密等合法权益。</p>
-                      <p>2.3 <strong>内容安全</strong>：不包含任何淫秽、色情、赌博、暴力、凶杀、恐怖、歧视性或教唆犯罪的信息，亦非任何未经请求的广告、促销等垃圾信息。</p>
-                      <p>2.4 <strong>责任独立承担</strong>：如因您违反上述保证或发送的内容引发任何投诉、索赔、诉讼或导致任何第三方受损，<strong>您将独立承担所有责任</strong>，并确保服务提供方免于遭受任何损害。</p>
+                    <h3 className="font-semibold mb-2 text-foreground">第二条 发送者的保证与承诺（核心义务）</h3>
+                    <div className="space-y-2">
+                      <p>2.1 绝对合法合规：不违反任何现行法律、法规、规章、政策及规范性文件，不涉及任何违反公序良俗的内容。</p>
+                      <p>2.2 尊重他人权利：不侵犯任何第三方的知识产权、名誉权、隐私权、肖像权、商业秘密等合法权益。</p>
+                      <p>2.3 内容安全：不包含任何淫秽、色情、赌博、暴力、凶杀、恐怖、歧视性或教唆犯罪的信息，亦非任何未经请求的广告、促销等垃圾信息。</p>
+                      <p>2.4 责任独立承担：如因您违反上述保证或发送的内容引发任何投诉、索赔、诉讼或导致任何第三方受损，您将独立承担所有责任，并确保Tsiwy免于遭受任何损害。</p>
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="font-semibold mb-2">第三条 服务提供方的角色与免责</h3>
-                    <div className="space-y-2 text-muted-foreground">
-                      <p>3.1 服务提供方<strong>仅提供信息存储、传输及发送的技术服务，不对用户生成的内容进行任何事前审查或修改</strong>。</p>
-                      <p>3.2 基于独立判断（如收到举报、投诉或行政司法指令），服务提供方<strong>有权立即采取删除、拦截、中断服务等措施</strong>，而无需事先通知且不承担任何责任。</p>
-                      <p>3.3 <strong>免责声明</strong>：对于因用户行为、不可抗力、网络状况或任何非服务提供方过错导致的服务中断、数据丢失或任何损失，服务提供方在法律允许的最大范围内不承担责任。</p>
+                    <h3 className="font-semibold mb-2 text-foreground">第三条 服务提供方的角色与免责</h3>
+                    <div className="space-y-2">
+                      <p>3.1 Tsiwy仅提供信息存储、传输及发送的技术服务，不对用户生成的内容进行任何事前审查或修改。</p>
+                      <p>3.2 基于独立判断（如收到举报、投诉或行政司法指令），Tsiwy有权立即采取拦截信件、删除记录、中断服务等措施，而无需事先通知且不承担任何责任。</p>
+                      <p>3.3 免责声明：对于因用户行为、不可抗力、网络状况或任何非Tsiwy过错导致的服务中断、数据丢失或任何损失，Tsiwy在法律允许的最大范围内不承担责任。</p>
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="font-semibold mb-2">第四条 其他</h3>
-                    <div className="space-y-2 text-muted-foreground">
+                    <h3 className="font-semibold mb-2 text-foreground">第四条 其他</h3>
+                    <div className="space-y-2">
                       <p>4.1 本协议的订立、执行、解释及争议解决均适用中华人民共和国大陆地区法律。</p>
-                      <p>4.2 因本协议产生的任何争议，双方应友好协商；协商不成的，任何一方均有权将争议提交至<strong>服务提供方所在地有管辖权的人民法院</strong>诉讼解决。</p>
+                      <p>4.2 因本协议产生的任何争议，双方应友好协商；协商不成的，任何一方均有权将争议提交至Tsiwy所在地有管辖权的人民法院诉讼解决。</p>
                     </div>
                   </div>
                 </div>
