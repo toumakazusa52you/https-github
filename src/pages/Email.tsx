@@ -14,36 +14,12 @@ const API_BASE = 'https://letter-api.toumakazusa2420.workers.dev';
 const SUBMIT_URL = `${API_BASE}/submitLetter`;
 const CODE_URL = `${API_BASE}/getCode`;
 const STORAGE_KEY = 'letter_verified_phone';
+const AGREED_KEY = 'letter_agreed';
+const SENT_KEY = 'letter_sent';
 const COOLDOWN_SEC = 60;
 const MIN_CONTENT = 3;
 const MAX_CONTENT = 500;
 const ACTIVITY_ON = true; // 活动总开关
-
-// ============ 敏感词库 ============
-const SENSITIVE_WORDS = [
-  "傻逼","shabi","煞笔","sb","草泥马","cnm","你妈死了","nmsl",
-  "去死","去死吧","杂种","废物","垃圾","约炮","招嫖","嫖娼","嫖妓",
-  "婊子","荡妇","人妖","洗钱","刷单","代收货款","代开发票","开发票代",
-  "换汇","包养","外挂","破解版","盗号","博彩","赌博","六合彩","私彩",
-  "自杀","自残","割腕","跳楼","轻生","上吊","吞药","爆炸","炸弹",
-  "炸房","雷管","恐怖袭击","纵火","持刀伤人","毒品","冰毒","大麻",
-  "海洛因","K粉","摇头丸","制毒","贩毒","邪教","法轮功","全能神",
-  "传销","拉人头","资金盘","虚拟币","杀猪盘","跑分","卡商","收卡",
-  "出卡","对公账户","黑产","代刷","刷流水","裸聊","偷拍","私密视频",
-  "代孕","卖卵","代考","答案","泄题","枪支","弹药","炸药","迷药",
-  "催情药","外挂脚本","私服","穿墙","透视","稳赚","必中","回血",
-  "导师带单","充值返利","红包挂","抢包挂"
-];
-
-function checkSensitive(text: string): string[] {
-  const hit: string[] = [];
-  for (const w of SENSITIVE_WORDS) {
-    if (w && text.toLowerCase().includes(w.toLowerCase())) {
-      hit.push(w);
-    }
-  }
-  return [...new Set(hit)];
-}
 
 
 function Email() {
@@ -60,18 +36,28 @@ function Email() {
   const [sendSuccess, setSendSuccess] = useState(false);
   const [showAgreement, setShowAgreement] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  const [confirm1, setConfirm1] = useState(false);
-  const [confirm2, setConfirm2] = useState(false);
-  const [confirm3, setConfirm3] = useState(false);
 
   const cooldownRef = useRef<number | null>(null);
 
-  // ============ 初始化：恢复验证手机号（不恢复信件内容） ============
+  // ============ 初始化 ============
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      setVerifiedPhone(saved);
-      setPhone(saved);
+    // 1. 恢复已验证手机号（不恢复信件内容）
+    const savedPhone = localStorage.getItem(STORAGE_KEY);
+    if (savedPhone) {
+      setVerifiedPhone(savedPhone);
+      setPhone(savedPhone);
+    }
+    // 2. 恢复已发信状态（一人限发一封，刷新也不能再发）
+    if (localStorage.getItem(SENT_KEY) === 'true') {
+      setSendSuccess(true);
+    }
+    // 3. 恢复协议勾选
+    const savedAgreed = localStorage.getItem(AGREED_KEY);
+    if (savedAgreed === 'true') {
+      setAgreed(true);
+    } else {
+      // 打开页面自动弹协议
+      setShowAgreement(true);
     }
     return () => {
       if (cooldownRef.current) window.clearInterval(cooldownRef.current);
@@ -80,18 +66,15 @@ function Email() {
 
   // ============ 校验 ============
   const phoneOk = /^\d{11}$/.test(phone);
-  // 演示模式：已验证后，验证码只要填了（≥1位）就视为有效；正式环境改成 /^\d{6}$/
-  const codeOk = verifiedPhone ? code.length >= 1 : /^\d{6}$/.test(code);
+  const codeOk = /^\d{6}$/.test(code);
 
   const validateEmail = (v: string) => {
     if (!v) return false;
-    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-    return ok;
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   };
-
   const emailOk = validateEmail(email);
 
-  // 单独 effect 同步错误提示（不在 render 里 setState）
+  // 邮箱错误提示
   useEffect(() => {
     if (!email) setEmailError('');
     else if (!emailOk) setEmailError('邮箱格式不正确');
@@ -110,43 +93,42 @@ function Email() {
   }, [content]);
 
   // ============ 按钮可用态 ============
-  // 已验证：跳过 codeOk（演示模式 code 框已 disabled）；未验证时需 code 6 位
   const canSend =
     ACTIVITY_ON &&
     !!verifiedPhone &&
-    (verifiedPhone ? true : codeOk) &&
+    codeOk &&
     emailOk &&
     contentOk &&
     agreed &&
-    confirm1 &&
-    confirm2 &&
-    confirm3 &&
     !isSending &&
     !sendSuccess;
 
-  // ============ 验证码 ============
+  // ============ 获取验证码（真实 POST /getCode） ============
   const handleSendCode = async () => {
     if (cooldown > 0 || verifiedPhone) return;
     if (!phoneOk) return;
     setCooldown(1); // 先禁用按钮
 
     try {
-      const res = await fetch(`${CODE_URL}?phone=${encodeURIComponent(phone)}`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
+      const res = await fetch(CODE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ phone }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false) throw new Error(data.msg || '发送失败');
-    } catch (err) {
-      console.warn('getCode 预留接口未上线，进入演示模式:', err);
+      // 后端返回 { verifyCode: 'xxxxxx', ... }
+      if (res.ok && data.verifyCode) {
+        setCode(String(data.verifyCode).slice(0, 6));
+        setVerifiedPhone(phone);
+        localStorage.setItem(STORAGE_KEY, phone);
+      } else {
+        throw new Error(data.msg || '发送失败');
+      }
+    } catch (err: any) {
+      alert(err.message || '获取验证码失败，请稍后重试');
+      setCooldown(0);
+      return;
     }
-
-    // 本地模拟验证成功（后端上线后改成真实校验）
-    // 演示模式下固定 mock code，提交时带上，后端校验时可比对
-    const MOCK_CODE = '123456';
-    setVerifiedPhone(phone);
-    setCode(MOCK_CODE);
-    localStorage.setItem(STORAGE_KEY, phone);
 
     // 60s 倒计时
     let left = COOLDOWN_SEC;
@@ -177,12 +159,10 @@ function Email() {
 
   // ============ 提交 ============
   const handleSend = async () => {
-    if (!canSend) return;
-
-    // 敏感词检测
-    const hits = checkSensitive(content);
-    if (hits.length > 0) {
-      setContentError(`内容包含违规词：${hits.join('、')}，请修改后重试`);
+    if (!canSend) {
+      if (!agreed) {
+        setShowAgreement(true);
+      }
       return;
     }
 
@@ -193,27 +173,26 @@ function Email() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ phone: verifiedPhone, code, email: email.trim(), content }),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false) throw new Error(data.msg || '提交失败');
-      setSendSuccess(true);
+      const data = await res.json().catch(() => ({ code: -1, msg: '服务器异常' }));
+
+      // 按后端 code 分支处理
+      if (data.code === 0) {
+        // 成功
+        setSendSuccess(true);
+        localStorage.setItem(SENT_KEY, 'true');
+      } else {
+        // 失败
+        let msg = data.msg || '提交失败，请稍后重试';
+        if (msg === '内容包含违规词') {
+          msg = '内容包含违规词，信件无法发出';
+        }
+        alert(msg);
+      }
     } catch (err: any) {
-      alert(err.message || '提交失败，请稍后重试');
+      alert('网络异常，请稍后重试');
     } finally {
       setIsSending(false);
     }
-  };
-
-  const handleReset = () => {
-    setSendSuccess(false);
-    setEmail('');
-    setContent('');
-    setCode('');
-    setEmailError('');
-    setContentError('');
-    setAgreed(false);
-    setConfirm1(false);
-    setConfirm2(false);
-    setConfirm3(false);
   };
 
   // ============ 渲染 ============
@@ -255,7 +234,7 @@ function Email() {
             </div>
           )}
 
-          {/* 成功页 */}
+          {/* 成功页（永久禁用） */}
           {ACTIVITY_ON && sendSuccess && (
             <div className="bg-white rounded-xl p-8 shadow-sm animate-fade-in text-center">
               <div className="text-5xl mb-3">✉️</div>
@@ -354,7 +333,6 @@ function Email() {
                       value={content}
                       disabled={locked}
                       onChange={(e) => {
-                        // 超出 500 字禁止继续输入
                         const v = e.target.value.slice(0, MAX_CONTENT);
                         setContent(v);
                       }}
@@ -381,33 +359,26 @@ function Email() {
                 </div>
               </div>
 
-              {/* 协议 + 确认 */}
-              <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in space-y-3">
+              {/* 协议勾选 */}
+              <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in">
                 <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)}
-                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary" />
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(e) => {
+                      setAgreed(e.target.checked);
+                      if (e.target.checked) localStorage.setItem(AGREED_KEY, 'true');
+                      else localStorage.removeItem(AGREED_KEY);
+                    }}
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                  />
                   <span className="text-sm leading-relaxed">
                     我已阅读、理解并同意
                     <button type="button" onClick={(e) => { e.preventDefault(); setShowAgreement(true); }}
                       className="text-primary hover:underline ml-1">
-                      《匿名信函服务使用协议》
+                      《匿名信函服务使用协议V1.0》
                     </button>
                   </span>
-                </label>
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={confirm1} onChange={(e) => setConfirm1(e.target.checked)}
-                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary" />
-                  <span className="text-sm text-muted-foreground leading-relaxed">本人已阅读、理解并完全同意上述《匿名信函服务使用协议》的全部内容</span>
-                </label>
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={confirm2} onChange={(e) => setConfirm2(e.target.checked)}
-                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary" />
-                  <span className="text-sm text-muted-foreground leading-relaxed">本人确认，将要发送的信函内容符合协议约定的保证与承诺</span>
-                </label>
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={confirm3} onChange={(e) => setConfirm3(e.target.checked)}
-                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary" />
-                  <span className="text-sm text-muted-foreground leading-relaxed">本人理解并接受，若违反协议将独立承担一切法律后果</span>
                 </label>
               </div>
 
