@@ -23,6 +23,13 @@ function Fortune() {
     return localStorage.getItem('fortuneDrawn') === 'true';
   });
 
+  const resetFortune = () => {
+    localStorage.removeItem('fortuneDrawn');
+    localStorage.removeItem('fortuneData');
+    setHasDrawn(false);
+    setFortune(null);
+  };
+
   const drawFortune = async () => {
     if (hasDrawn) return;
     
@@ -120,6 +127,14 @@ function Fortune() {
             >
               {hasDrawn ? "已求签" : (isDrawing ? "求签中..." : "开始求签")}
             </button>
+            {hasDrawn && (
+              <button
+                onClick={resetFortune}
+                className="px-6 py-4 bg-white border border-border text-muted-foreground rounded-xl hover:bg-muted hover:text-primary transition-all duration-200 font-medium text-lg"
+              >
+                🔄 重置
+              </button>
+            )}
           </div>
 
           {/* 说明文字 */}
