@@ -257,7 +257,7 @@ function Overview() {
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="text-primary font-bold">•</span>
-                    <span><strong>一封匿名信</strong>：那些不敢当面说的话，这里帮你传达，情感表达新方式</span>
+                    <span><strong>一封匿名信</strong>：那些不敢当面说的话，这里帮你传达，<em className="not-italic text-primary">一人限发一封</em></span>
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="text-primary font-bold">•</span>
