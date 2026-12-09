@@ -147,7 +147,7 @@ function Ledger() {
               type="number"
               value={initialAmount}
               onChange={handleInitialAmountChange}
-              className="border border-border px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
+              className="w-full border border-border px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
               placeholder="输入初始金额"
             />
           </div>
@@ -205,7 +205,7 @@ function Ledger() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
+                className="w-full min-w-0 box-border border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
                 placeholder="输入姓名"
               />
               <input
@@ -218,19 +218,19 @@ function Ledger() {
                   }
                 }}
                 onWheel={(e) => e.currentTarget.blur()}
-                className="border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
+                className="w-full min-w-0 box-border border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
                 placeholder="输入金额"
                 inputMode="decimal"
               />
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
+                className="w-full min-w-0 box-border border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
               >
                 <option value={RECORD_TYPE.INCOME}>收入</option>
                 <option value={RECORD_TYPE.EXPENSE}>支出</option>
               </select>
-              <div className="relative">
+              <div className="relative min-w-0 w-full box-border">
                 {!time && (
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none text-sm select-none">
                     选择时间
@@ -240,7 +240,7 @@ function Ledger() {
                   type="datetime-local"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="w-full border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
+                  className="w-full min-w-0 box-border border border-border px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
                   style={{ color: time ? 'inherit' : 'transparent' }}
                 />
               </div>
@@ -253,7 +253,7 @@ function Ledger() {
               />
               <button
                 onClick={handleAdd}
-                className="bg-primary text-primary-foreground px-4 py-3 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium col-span-2 hover:shadow-lg"
+                className="w-full min-w-0 box-border bg-primary text-primary-foreground px-4 py-3 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium col-span-2 hover:shadow-lg"
               >
                 添加记录
               </button>
