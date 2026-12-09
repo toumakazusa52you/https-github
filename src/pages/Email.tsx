@@ -255,7 +255,7 @@ function Email() {
           {/* 成功页 */}
           {ACTIVITY_ON && sendSuccess && (
             <div className="bg-white rounded-xl p-8 shadow-sm animate-fade-in text-center">
-              <div className="text-5xl mb-3">🧧</div>
+              <div className="text-5xl mb-3">✉️</div>
               <h2 className="text-xl font-bold text-primary mb-2">信件已寄出</h2>
               <p className="text-muted-foreground text-sm">它会悄悄抵达那个你想告诉的人。</p>
               <p className="text-muted-foreground text-sm mb-4">愿它被温柔阅读。</p>
