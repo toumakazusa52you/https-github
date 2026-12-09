@@ -83,10 +83,11 @@ function Email() {
   }, [content]);
 
   // ============ 按钮可用态 ============
+  // 已验证：跳过 codeOk（演示模式 code 框已 disabled）；未验证时需 code 6 位
   const canSend =
     ACTIVITY_ON &&
     !!verifiedPhone &&
-    codeOk &&
+    (verifiedPhone ? true : codeOk) &&
     emailOk &&
     contentOk &&
     agreed &&
