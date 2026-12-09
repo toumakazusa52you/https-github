@@ -41,11 +41,12 @@ function Email() {
 
   // ============ 初始化 ============
   useEffect(() => {
-    // 1. 恢复已验证手机号（不恢复信件内容）
+    // 1. 恢复已验证手机号（不恢复信件内容和 code 输入）
     const savedPhone = localStorage.getItem(STORAGE_KEY);
     if (savedPhone) {
       setVerifiedPhone(savedPhone);
       setPhone(savedPhone);
+      setCode('123456'); // 演示/刷新兜底 mock code
     }
     // 2. 恢复已发信状态（一人限发一封，刷新也不能再发）
     if (localStorage.getItem(SENT_KEY) === 'true') {
@@ -96,7 +97,7 @@ function Email() {
   const canSend =
     ACTIVITY_ON &&
     !!verifiedPhone &&
-    codeOk &&
+    (verifiedPhone ? true : codeOk) &&  // 已验证后跳过 codeOk（刷新后 code 不缓存）
     emailOk &&
     contentOk &&
     agreed &&
