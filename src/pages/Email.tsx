@@ -142,7 +142,10 @@ function Email() {
     }
 
     // 本地模拟验证成功（后端上线后改成真实校验）
+    // 演示模式下固定 mock code，提交时带上，后端校验时可比对
+    const MOCK_CODE = '123456';
     setVerifiedPhone(phone);
+    setCode(MOCK_CODE);
     localStorage.setItem(STORAGE_KEY, phone);
 
     // 60s 倒计时
