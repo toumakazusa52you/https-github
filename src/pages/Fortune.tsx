@@ -29,7 +29,7 @@ function Fortune() {
     setIsDrawing(true);
 
     try {
-      // 调用抽签云函数
+      // 调用求签云函数
       const result = await mockCloudFunction('drawFortune', {});
       
       if (result.success) {
@@ -39,13 +39,13 @@ function Fortune() {
         localStorage.setItem('fortuneData', JSON.stringify(result.data));
       }
     } catch (error) {
-      console.error('抽签失败:', error);
+      console.error('求签失败:', error);
     } finally {
       setIsDrawing(false);
     }
   };
 
-  // 初始化时检查是否有保存的抽签结果
+  // 初始化时检查是否有保存的求签结果
   if (hasDrawn && !fortune) {
     const savedFortune = localStorage.getItem('fortuneData');
     if (savedFortune) {
@@ -80,7 +80,7 @@ function Fortune() {
             <span className="text-secondary text-sm tracking-widest">新春纳福</span>
             <div className="w-10 h-0.5 bg-gradient-to-l from-transparent to-secondary" />
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground font-serif">新年抽签</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground font-serif">新年求签</h1>
           <p className="text-muted-foreground mt-2">诚心祈愿，求取新年好运</p>
         </div>
 
@@ -89,10 +89,13 @@ function Fortune() {
             {hasDrawn && fortune ? (
               <div className="text-center">
                 <div className="inline-block mb-4">
-                  <span className={`text-3xl font-bold font-serif ${fortune.type === 'luck' ? 'text-primary' : 'text-secondary'}`}>
-                    【{fortune.type === 'luck' ? '好运签' : '中性签'}】
+                  <span className={`text-3xl font-bold font-serif ${fortune.type === '中签' ? 'text-muted-foreground' : fortune.type === '大吉' ? 'text-secondary' : 'text-primary'}`}>
+                    【{fortune.type}】
                   </span>
                 </div>
+                {fortune.title && (
+                  <h2 className="text-2xl font-bold mb-3 font-serif text-primary">{fortune.title}</h2>
+                )}
                 <div className="bg-accent/30 p-6 rounded-lg border border-border">
                   <p className="text-lg whitespace-pre-line leading-relaxed text-foreground">{fortune.content}</p>
                 </div>
@@ -115,7 +118,7 @@ function Fortune() {
               disabled={isDrawing || hasDrawn}
               className="px-8 py-4 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium text-lg hover:shadow-lg"
             >
-              {hasDrawn ? "已求签" : (isDrawing ? "抽签中..." : "开始求签")}
+              {hasDrawn ? "已求签" : (isDrawing ? "求签中..." : "开始求签")}
             </button>
           </div>
 
@@ -129,7 +132,7 @@ function Fortune() {
           {/* 右下角署名 */}
           <div className="flex justify-end">
             <p className="text-muted-foreground text-xs">
-              By 子非余
+              By Tsiwy
             </p>
           </div>
         </div>

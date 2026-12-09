@@ -114,10 +114,10 @@ function Kinship() {
             <div>
               <h3 className="text-xl font-bold mb-2 font-serif text-foreground">注意事项</h3>
               <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                <li>同义词支持：父亲/爸/爹→爸爸，母亲/妈/娘→妈妈，伯父/叔父→伯伯/叔叔，老公/老婆/对象/伴侣/爱人等配偶称呼均可识别</li>
+                <li>歧义提示：无法确定长幼时，会同时展示两种称呼（如：舅舅的儿子→表哥（弟））</li>
                 <li>方言差异：主要基于普通话标准称呼，收录了一些常见方言（如姥爷、外公）</li>
                 <li>复杂关系：非常复杂的关系可能无法直接计算，需要多步推导</li>
-                <li>性别区分：计算时考虑性别因素（如儿子/女儿）</li>
-                <li>同义词处理：将常见同义词映射到标准称呼</li>
               </ul>
             </div>
           </div>
@@ -128,7 +128,7 @@ function Kinship() {
           {/* 右下角署名 */}
           <div className="flex justify-end">
             <p className="text-muted-foreground text-xs">
-              By 子非余
+              By Tsiwy
             </p>
           </div>
         </div>

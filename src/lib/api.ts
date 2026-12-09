@@ -33,21 +33,21 @@ export const mockCloudFunction = async (name: string, data: any) => {
       };
     case 'drawFortune':
       const fortuneOptions = [
-        { id: 1, content: '桃花运爆表，今年会遇到对的人', type: 'luck' },
-        { id: 2, content: '事业蒸蒸日上，升职加薪不是梦', type: 'luck' },
-        { id: 3, content: '财运亨通，投资必赚', type: 'luck' },
-        { id: 4, content: '健康如意，无病无灾', type: 'luck' },
-        { id: 5, content: '贵人相助，万事顺利', type: 'luck' },
-        { id: 6, content: '学业有成，考试必过', type: 'luck' },
-        { id: 7, content: '家庭美满，幸福安康', type: 'luck' },
-        { id: 8, content: '旅行顺利，收获满满', type: 'luck' },
-        { id: 9, content: '心情愉悦，每天开心', type: 'luck' },
-        { id: 10, content: '心想事成，梦想成真', type: 'luck' },
-        { id: 11, content: '爱情需要多一点耐心', type: 'neutral' },
-        { id: 12, content: '工作虽累但有回报', type: 'neutral' },
-        { id: 13, content: '财运平稳，适合稳健投资', type: 'neutral' },
-        { id: 14, content: '注意休息，保持健康', type: 'neutral' },
-        { id: 15, content: '遇到困难要坚持', type: 'neutral' }
+        { id: 1, type: '上上签', title: '脱单有望', content: '桃花运爆棚，脱单有望！新的一年，爱情事业双丰收，单身狗要翻身啦！' },
+        { id: 2, type: '上上签', title: '暴富预定', content: '钱包鼓鼓！今年暴富预定，数钱数到手软，躺平也能赢！' },
+        { id: 3, type: '上上签', title: '升职加薪', content: '事业起飞，升职加薪！老板器重你，同事羡慕你，打工人的春天来啦！' },
+        { id: 4, type: '大吉', title: '欧气爆棚', content: '万事顺遂，烦恼拜拜！想啥来啥，许啥中啥，欧气爆棚的一年！' },
+        { id: 5, type: '上上签', title: '发际线稳', content: '身体健康，吃嘛嘛香！熬夜不秃头，脱发不焦虑，发际线稳如泰山！' },
+        { id: 6, type: '大吉', title: '财富自由', content: '副业搞起，睡后收入！搞钱小能手，理财小天才，早日实现财富自由！' },
+        { id: 7, type: '上上签', title: '欧皇就是你', content: '运气爆棚，锦鲤附体！抽奖必中，考试必过，游戏必赢，欧皇就是你！' },
+        { id: 8, type: '大吉', title: '烦恼清零', content: '快乐加倍，烦恼清零！每天笑嘻嘻，心情美滋滋，快乐常驻人间！' },
+        { id: 9, type: '上上签', title: '好运连连', content: '好运连连，喜事连连！好事成双，烦恼成对，今年就是你的主场！' },
+        { id: 10, type: '大吉', title: '愿望成真', content: '心想事成，所愿皆得！许下的愿望都实现，吹过的牛皮都成真，梦想照进现实！' },
+        { id: 11, type: '中签', title: '稳中求进', content: '今年宜稳不宜躁，脚踏实地走好每一步，慢就是快！' },
+        { id: 12, type: '中签', title: '缘分未到', content: '感情的事急不来，做好自己，对的人会在对的时间出现。' },
+        { id: 13, type: '中签', title: '劳逸结合', content: '工作重要，身体更重要！别等累垮了才想起休息。' },
+        { id: 14, type: '中签', title: '三思后行', content: '今年决策要谨慎，尤其是投资和换工作，多听老人言。' },
+        { id: 15, type: '中签', title: '贵人相助', content: '遇到困难别硬扛，身边有人愿意帮你，开口问问！' }
       ];
       const randomIndex = Math.floor(Math.random() * fortuneOptions.length);
       const selectedFortune = fortuneOptions[randomIndex];
@@ -56,8 +56,9 @@ export const mockCloudFunction = async (name: string, data: any) => {
         data: {
           _id: 'mock_fortune_id',
           _openid: 'mock_openid',
-          content: selectedFortune.content,
           type: selectedFortune.type,
+          title: selectedFortune.title,
+          content: selectedFortune.content,
           createTime: Date.now()
         }
       };

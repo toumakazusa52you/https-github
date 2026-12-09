@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { CloudDecoration } from '@/components/decorations/CloudDecoration';
-import { Users, MessageSquare, Wallet, Sparkles, Mail, User, LogOut } from 'lucide-react';
+import { Users, MessageSquare, Wallet, Sparkles, Mail, User, LogOut, Flame } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import {
   Dialog,
@@ -37,8 +37,8 @@ const cards = [
   },
   {
     to: '/fortune',
-    title: '抽签',
-    desc: '抽取新年签文',
+    title: '求签',
+    desc: '求取新年好运',
     icon: Sparkles,
     pattern: 'continuous-pattern',
     delay: '300ms',
@@ -50,6 +50,14 @@ const cards = [
     icon: Mail,
     pattern: 'cloud-pattern',
     delay: '400ms',
+  },
+  {
+    to: '/challenge',
+    title: '新春挑战',
+    desc: '亲手参与 创造独属于家的年味',
+    icon: Flame,
+    pattern: 'wave-pattern',
+    delay: '500ms',
   },
 ];
 
@@ -234,7 +242,7 @@ function Overview() {
           {/* 右下角署名 */}
           <div className="flex justify-end">
             <p className="text-muted-foreground text-xs">
-              By 子非余
+              By Tsiwy
             </p>
           </div>
         </div>
@@ -272,7 +280,7 @@ function Overview() {
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="text-primary font-bold">•</span>
-                    <span><strong>抽签</strong>：抽个签，看看接下来会有什么好事等着你，说不定有惊喜</span>
+                    <span><strong>求签</strong>：求个签，看看接下来会有什么好事等着你，说不定有惊喜</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="text-primary font-bold">•</span>

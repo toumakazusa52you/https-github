@@ -12,10 +12,15 @@ import {
 
 function Email() {
   const [agreed, setAgreed] = useState(false);
+  const [confirm1, setConfirm1] = useState(false);
+  const [confirm2, setConfirm2] = useState(false);
+  const [confirm3, setConfirm3] = useState(false);
   const [showAgreement, setShowAgreement] = useState(false);
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
+  const [content, setContent] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [contentError, setContentError] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [hasSent, setHasSent] = useState(() => {
     return localStorage.getItem('emailSent') === 'true';
@@ -62,8 +67,25 @@ function Email() {
     validateEmail(value);
   };
 
+  const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    setContent(value);
+    if (value.trim()) {
+      setContentError('');
+    } else {
+      setContentError('内容不能为空');
+    }
+  };
+
+  const allConfirmed = agreed && confirm1 && confirm2 && confirm3;
+  const canSend = allConfirmed && !hasSent && !isSending && email && !emailError && content.trim();
+
   const handleSend = async () => {
-    if (!agreed || hasSent || !email || emailError) return;
+    if (!canSend) return;
+    if (!content.trim()) {
+      setContentError('内容不能为空');
+      return;
+    }
     
     setIsSending(true);
     
@@ -96,8 +118,13 @@ function Email() {
     localStorage.removeItem('emailData');
     setEmail('');
     setSubject('');
+    setContent('');
     setEmailError('');
+    setContentError('');
     setAgreed(false);
+    setConfirm1(false);
+    setConfirm2(false);
+    setConfirm3(false);
   };
 
   return (
@@ -198,14 +225,19 @@ function Email() {
                   <div>
                     <label className="block text-sm font-medium mb-2">内容</label>
                     <textarea 
-                      className="w-full p-4 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[200px] resize-none"
+                      value={content}
+                      onChange={handleContentChange}
+                      className={`w-full p-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[200px] resize-none ${contentError ? 'border-red-500' : 'border-border'}`}
                       placeholder="在这里写下你的心声..."
                     />
+                    {contentError && (
+                      <p className="text-red-500 text-sm mt-1">{contentError}</p>
+                    )}
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in mb-8">
+              <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in mb-8 space-y-4">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input 
                     type="checkbox" 
@@ -227,13 +259,49 @@ function Email() {
                     </button>
                   </span>
                 </label>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    checked={confirm1}
+                    onChange={(e) => setConfirm1(e.target.checked)}
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span className="text-sm text-muted-foreground leading-relaxed">
+                    本人已阅读、理解并完全同意上述《匿名信函服务使用协议》（版本号：V1.0）的全部内容。
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    checked={confirm2}
+                    onChange={(e) => setConfirm2(e.target.checked)}
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span className="text-sm text-muted-foreground leading-relaxed">
+                    本人确认，本人将要发送的信函内容符合协议第二条约定的全部保证与承诺。
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    checked={confirm3}
+                    onChange={(e) => setConfirm3(e.target.checked)}
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span className="text-sm text-muted-foreground leading-relaxed">
+                    本人理解并接受，若违反协议，本人将独立承担一切法律后果。
+                  </span>
+                </label>
               </div>
 
               <div className="text-center">
                 <button 
                   onClick={handleSend}
-                  disabled={!agreed || hasSent || isSending || !email || emailError}
-                  className={`px-8 py-4 rounded-full font-bold transition-colors ${(!agreed || hasSent || !email || emailError) ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-primary text-white hover:bg-primary/90'}`}
+                  disabled={!canSend}
+                  className={`px-8 py-4 rounded-full font-bold transition-colors ${canSend ? 'bg-primary text-white hover:bg-primary/90' : 'bg-muted text-muted-foreground cursor-not-allowed'}`}
                 >
                   {isSending ? '发送中...' : (hasSent ? '已发送' : '发送')}
                 </button>
@@ -256,7 +324,7 @@ function Email() {
           <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>《匿名信函服务使用协议》</DialogTitle>
-              <DialogDescription>协议版本号：V1.0 | 发布日期：2026年2月7日</DialogDescription>
+              <DialogDescription>协议版本号：V1.0 | 发布日期：2026年12月9日</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 text-sm">
               <p className="text-muted-foreground">
@@ -310,15 +378,6 @@ function Email() {
                   </div>
                 </div>
               </div>
-
-              <div className="border-t pt-4 mt-6">
-                <h3 className="font-semibold mb-3">用户最终确认栏</h3>
-                <ul className="space-y-2 text-muted-foreground list-disc list-inside">
-                  <li>本人已阅读、理解并完全同意上述《匿名信函服务使用协议》（版本号：V1.0）的全部内容。</li>
-                  <li>本人确认，本人将要发送的信函内容符合协议第二条约定的全部保证与承诺。</li>
-                  <li>本人理解并接受，若违反协议，本人将独立承担一切法律后果。</li>
-                </ul>
-              </div>
             </div>
           </DialogContent>
         </Dialog>
@@ -328,7 +387,7 @@ function Email() {
           {/* 右下角署名 */}
           <div className="flex justify-end">
             <p className="text-muted-foreground text-xs">
-              By 子非余
+              By Tsiwy
             </p>
           </div>
         </div>

@@ -21,7 +21,7 @@ const NotFound = () => {
       {/* 右下角署名 */}
       <div className="absolute bottom-4 right-4 text-right">
         <p className="text-muted-foreground text-xs">
-          By 子非余
+          By Tsiwy
         </p>
       </div>
     </div>

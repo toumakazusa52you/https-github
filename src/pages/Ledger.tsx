@@ -345,7 +345,7 @@ function Ledger() {
           {/* 右下角署名 */}
           <div className="flex justify-end">
             <p className="text-muted-foreground text-xs">
-              By 子非余
+              By Tsiwy
             </p>
           </div>
         </div>

@@ -4,7 +4,7 @@ import { CloudDecoration } from '@/components/decorations/CloudDecoration';
 
 const phrasesData: Record<string, Record<string, string[]>> = {
   "催婚": {
-    "礼貌敷衍": [
+    "礼貌": [
       "谢谢关心，缘分到了自然就成。",
       "这个急不来，我还在努力寻找中。",
       "感情的事讲究水到渠成，我会留意的。",
@@ -16,7 +16,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
       "现在新时代了，结婚不是唯一的选择。",
       "等遇到合适的人，一定会告诉您的。"
     ],
-    "幽默自黑": [
+    "幽默": [
       "我这不是在等着国家分配对象嘛！",
       "我要求不高，只是长得像吴彦祖、才华像周杰伦、性格像彭于晏而已。",
       "我怕我结婚了，您家孩子压力大，毕竟我这么优秀。",
@@ -28,7 +28,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
       "我这不是为计划生育做贡献嘛，少生优生。",
       "我在等一个能像您一样关心我的人出现。"
     ],
-    "发疯回怼": [
+    "无情回怼": [
       "您家孩子不是也没结婚吗？要不先管管？",
       "您退休金多少？孩子一个月给您多少钱啊？",
       "您这么关心我，不如给我介绍个对象呗，要求不高，有车有房父母双亡。",
@@ -42,7 +42,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
     ]
   },
   "工资": {
-    "礼貌敷衍": [
+    "礼貌": [
       "还行，够自己花了。",
       "比上不足比下有余吧。",
       "马马虎虎，够生活就好。",
@@ -54,7 +54,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
       "这个话题有点敏感，咱们聊点别的吧。",
       "还行吧，反正饿不着。"
     ],
-    "幽默自黑": [
+    "幽默": [
       "说出来怕您笑话，还没您退休金高呢！",
       "工资就像大姨妈，一个月来一次，一周就没了。",
       "我的工资是商业机密，怕说出来吓到您。",
@@ -66,7 +66,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
       "我的工资和我头发一样，越来越少。",
       "工资这事，就像我的发际线，不提也罢。"
     ],
-    "发疯回怼": [
+    "无情回怼": [
       "您退休金多少啊？够花吗？",
       "您孩子工资多少啊？有我的高吗？",
       "您这么关心我工资，是要给我介绍高薪工作吗？",
@@ -80,7 +80,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
     ]
   },
   "学业": {
-    "礼貌敷衍": [
+    "礼貌": [
       "还在努力中，谢谢关心。",
       "马马虎虎，还需要继续努力。",
       "学习是自己的事，我会尽力的。",
@@ -92,7 +92,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
       "学习的事情急不来，顺其自然吧。",
       "我会尽自己最大努力的。"
     ],
-    "幽默自黑": [
+    "幽默": [
       "我的成绩和我的体重一样，稳中有升。",
       "老师说我是班里最有潜力的，因为进步空间最大。",
       "我的成绩就像股市，有涨有跌，但总体趋势向下。",
@@ -104,7 +104,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
       "我的成绩就像我的发型，永远达不到预期。",
       "我在等待知识自己跑进我脑子里。"
     ],
-    "发疯回怼": [
+    "无情回怼": [
       "您家孩子考得怎么样啊？上清华北大了吧？",
       "您这么关心我学习，不如给我请个家教呗！",
       "您孩子工作找好了吗？工资多少啊？",
@@ -118,7 +118,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
     ]
   },
   "熊孩子": {
-    "礼貌敷衍": [
+    "礼貌": [
       "孩子还小，不懂事很正常。",
       "活泼一点好，显得有生气。",
       "孩子嘛，活泼一点是好事。",
@@ -130,7 +130,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
       "孩子活泼是健康的表现。",
       "小孩子嘛，不懂事，别介意。"
     ],
-    "幽默自黑": [
+    "幽默": [
       "这孩子比我小时候强多了，我小时候更皮。",
       "这孩子以后肯定有出息，这么小就会拆家了。",
       "这孩子是在练习当拆迁队队长呢！",
@@ -142,7 +142,7 @@ const phrasesData: Record<string, Record<string, string[]>> = {
       "这孩子是在进行艺术创作，虽然画在了墙上。",
       "这孩子是在研究物理学，虽然研究对象是您家的古董。"
     ],
-    "发疯回怼": [
+    "无情回怼": [
       "您家孩子是不是有多动症啊？要不要去医院看看？",
       "您会不会教育孩子啊？这么没规矩！",
       "您家孩子这么皮，是不是遗传啊？",
@@ -158,7 +158,62 @@ const phrasesData: Record<string, Record<string, string[]>> = {
 };
 
 const categories = Object.keys(phrasesData);
-const attitudes = ["礼貌敷衍", "幽默自黑", "发疯回怼"];
+const attitudes = ["礼貌", "幽默", "无情回怼"];
+
+const blessingData: Record<string, Record<string, string[]>> = {
+  "线下": {
+    "长辈": [
+      "新年好！祝您福如东海，寿比南山，身体健康，万事如意！",
+      "新春大吉！祝您少操心、多享福，福气常在，阖家安康！",
+      "祝您腿脚灵便，无病无灾，吃嘛嘛香，笑口常开！",
+      "新春纳福，祝您儿孙孝顺，家里和和睦睦，岁岁安稳！"
+    ],
+    "同辈·女士": [
+      "新年快乐！今年越来越好看，气色越来越好，发财又顺心！",
+      "过年好呀，愿你年年容颜靓丽，事事如意，好运常伴！",
+      "新一年越来越漂亮，日子舒心，想要啥都有！",
+      "新年好！越变越好看，天天好心情，财运旺旺！"
+    ],
+    "同辈·男士": [
+      "新年快乐！越来越精神帅气，事业顺利，多多发大财！",
+      "过年好！祝你神采奕奕，财源滚滚，万事称心！",
+      "新一年意气风发，顺风顺水，赚大钱！",
+      "新年快乐！越来越有精气神，工作顺利，发财不停！"
+    ],
+    "晚辈": [
+      "新年快乐！祝你好好学习，成绩进步，万事顺意！",
+      "新年好，愿你聪明伶俐，每天开开心心！",
+      "新年快乐！保持轻松快乐，学业稳步进步！",
+      "新年好，无忧无虑，好事多多围绕着你！"
+    ]
+  },
+  "线上": {
+    "长辈": [
+      "给您拜年🧧祝您福如东海，寿比南山，身体硬朗，万事如意，阖家安康！",
+      "恭贺新禧！愿您身强体健，笑口常开，福气年年相伴！",
+      "恭贺新春，祝您松鹤延年，福寿绵长，三餐有味，四季安稳！",
+      "新春拜岁，愿您无病无灾，身康体健，儿孙孝顺，福气满满！"
+    ],
+    "同辈·女士": [
+      "新年快乐，愿你容颜常驻，气色红润，年年貌美，万事如意，财源滚滚！",
+      "过年好！新岁依旧光彩照人，烦恼远离，日子红火，发财顺遂！",
+      "新春大吉，愿你越活越精致，自在舒心，好事接连不断！",
+      "恭贺新岁，愿你岁岁貌美，自在从容，福气和财运都不缺！"
+    ],
+    "同辈·男士": [
+      "新年快乐！愿你神采依旧，风度不减，事业步步高升，多多发大财！",
+      "过年好，祝你精气神十足，前路顺畅，财源广进，万事称心！",
+      "新岁大展宏图，帅气常在，财运兴旺，事事如愿！",
+      "新春纳福，愿你意气昂扬，前程向好，赚得盆满钵满！"
+    ],
+    "晚辈": [
+      "新年快乐✨祝你勤学上进，学业有成，步步向好！",
+      "新春大吉！愿你聪明活泼，平安喜乐，好事多多！",
+      "新年快乐✨祝你学业进步，天天开心，万事顺意！",
+      "新春大吉，愿你无忧无虑，步步向好，想要的都如愿！"
+    ]
+  }
+};
 
 function Dialog() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -166,6 +221,8 @@ function Dialog() {
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [showCopyNotification, setShowCopyNotification] = useState(false);
   const [isAttitudeVisible, setIsAttitudeVisible] = useState(false);
+  const [blessingScene, setBlessingScene] = useState<keyof typeof blessingData>("线下");
+  const [copiedBlessing, setCopiedBlessing] = useState<string | null>(null);
 
   const handleCategorySelect = (category: string) => {
     setSelectedCategory(category);
@@ -212,6 +269,13 @@ function Dialog() {
     navigator.clipboard.writeText(phrase).then(() => {
       setShowCopyNotification(true);
       setTimeout(() => setShowCopyNotification(false), 2000);
+    });
+  };
+
+  const copyBlessing = (text: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedBlessing(text);
+      setTimeout(() => setCopiedBlessing(null), 1500);
     });
   };
 
@@ -365,11 +429,71 @@ function Dialog() {
             </div>
           )}
 
+          {/* 拜年祝福语独立板块 */}
+          <section className="mb-8 animate-fade-in">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
+              <h2 className="text-2xl font-bold text-foreground font-serif flex items-center">
+                <span className="bg-primary/10 text-primary p-2 rounded-lg mr-3">🧧</span>
+                拜年祝福语
+              </h2>
+              <div className="flex gap-2">
+                {(Object.keys(blessingData) as Array<keyof typeof blessingData>).map(scene => (
+                  <button
+                    key={scene}
+                    onClick={() => setBlessingScene(scene)}
+                    className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm ${
+                      blessingScene === scene
+                        ? 'bg-primary text-primary-foreground shadow-md'
+                        : 'bg-card text-foreground border border-border hover:bg-accent hover:border-primary/30'
+                    }`}
+                  >
+                    {scene}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {Object.entries(blessingData[blessingScene]).map(([relation, blessings]) => (
+                <div key={relation} className="bg-card rounded-xl p-5 border border-border">
+                  <h3 className="text-lg font-bold text-primary mb-3 font-serif flex items-center gap-2">
+                    <span className="w-1 h-5 bg-primary rounded-full"></span>
+                    {relation}
+                  </h3>
+                  <div className="space-y-2">
+                    {blessings.map((text, idx) => (
+                      <div
+                        key={idx}
+                        className={`flex items-start justify-between gap-3 p-3 rounded-lg transition-colors ${
+                          copiedBlessing === text
+                            ? 'bg-primary/10 border border-primary/30'
+                            : 'bg-accent/20 hover:bg-accent/40'
+                        }`}
+                      >
+                        <p className="text-foreground text-sm leading-relaxed flex-1">{text}</p>
+                        <button
+                          onClick={() => copyBlessing(text)}
+                          className={`flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                            copiedBlessing === text
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-card border border-border text-muted-foreground hover:text-primary hover:border-primary'
+                          }`}
+                        >
+                          {copiedBlessing === text ? '✓ 已复制' : '复制'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
           <footer className="mt-12 p-6 bg-card rounded-xl border border-border bat-pattern animate-fade-in">
             <h3 className="text-xl font-bold text-foreground mb-3 font-serif">使用说明</h3>
             <ol className="list-decimal pl-5 text-muted-foreground space-y-2">
               <li>从上方选择春节常被问到的话题分类</li>
-              <li>选择你想要的应对态度（礼貌敷衍、幽默自黑或发疯回怼）</li>
+              <li>选择你想要的应对态度（礼貌、幽默或无情回怼）</li>
               <li>系统会显示对应的话术，点击"换一句"可随机切换</li>
               <li>点击"复制话术"可将当前话术复制到剪贴板</li>
             </ol>
@@ -384,7 +508,7 @@ function Dialog() {
           {/* 右下角署名 */}
           <div className="flex justify-end">
             <p className="text-muted-foreground text-xs">
-              By 子非余
+              By Tsiwy
             </p>
           </div>
         </div>
