@@ -19,6 +19,33 @@ const MIN_CONTENT = 3;
 const MAX_CONTENT = 500;
 const ACTIVITY_ON = true; // 活动总开关
 
+// ============ 敏感词库 ============
+const SENSITIVE_WORDS = [
+  "傻逼","shabi","煞笔","sb","草泥马","cnm","你妈死了","nmsl",
+  "去死","去死吧","杂种","废物","垃圾","约炮","招嫖","嫖娼","嫖妓",
+  "婊子","荡妇","人妖","洗钱","刷单","代收货款","代开发票","开发票代",
+  "换汇","包养","外挂","破解版","盗号","博彩","赌博","六合彩","私彩",
+  "自杀","自残","割腕","跳楼","轻生","上吊","吞药","爆炸","炸弹",
+  "炸房","雷管","恐怖袭击","纵火","持刀伤人","毒品","冰毒","大麻",
+  "海洛因","K粉","摇头丸","制毒","贩毒","邪教","法轮功","全能神",
+  "传销","拉人头","资金盘","虚拟币","杀猪盘","跑分","卡商","收卡",
+  "出卡","对公账户","黑产","代刷","刷流水","裸聊","偷拍","私密视频",
+  "代孕","卖卵","代考","答案","泄题","枪支","弹药","炸药","迷药",
+  "催情药","外挂脚本","私服","穿墙","透视","稳赚","必中","回血",
+  "导师带单","充值返利","红包挂","抢包挂"
+];
+
+function checkSensitive(text: string): string[] {
+  const hit: string[] = [];
+  for (const w of SENSITIVE_WORDS) {
+    if (w && text.toLowerCase().includes(w.toLowerCase())) {
+      hit.push(w);
+    }
+  }
+  return [...new Set(hit)];
+}
+
+
 function Email() {
   // ============ 状态 ============
   const [phone, setPhone] = useState('');
@@ -148,6 +175,14 @@ function Email() {
   // ============ 提交 ============
   const handleSend = async () => {
     if (!canSend) return;
+
+    // 敏感词检测
+    const hits = checkSensitive(content);
+    if (hits.length > 0) {
+      setContentError(`内容包含违规词：${hits.join('、')}，请修改后重试`);
+      return;
+    }
+
     setIsSending(true);
     try {
       const res = await fetch(SUBMIT_URL, {
