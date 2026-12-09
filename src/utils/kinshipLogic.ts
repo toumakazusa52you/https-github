@@ -665,14 +665,14 @@ export class KinshipLogic {
   private initializeRelationPaths(): void {
     this.relationPathMap.set('爸爸的爸爸', ['爷爷']);
     this.relationPathMap.set('爸爸的妈妈', ['奶奶']);
-    this.relationPathMap.set('妈妈的爸爸', ['外公', '姥爷']);
-    this.relationPathMap.set('妈妈的妈妈', ['外婆', '姥姥']);
+    this.relationPathMap.set('妈妈的爸爸', ['外公']);
+    this.relationPathMap.set('妈妈的妈妈', ['外婆']);
 
-    this.relationPathMap.set('爸爸的哥哥', ['伯伯', '伯父']);
-    this.relationPathMap.set('爸爸的弟弟', ['叔叔', '叔父']);
-    this.relationPathMap.set('爸爸的姐妹', ['姑姑', '姑妈', '姑母']);
-    this.relationPathMap.set('妈妈的兄弟', ['舅舅', '舅父']);
-    this.relationPathMap.set('妈妈的姐妹', ['姨妈', '姨母', '阿姨']);
+    this.relationPathMap.set('爸爸的哥哥', ['伯伯']);
+    this.relationPathMap.set('爸爸的弟弟', ['叔叔']);
+    this.relationPathMap.set('爸爸的姐妹', ['姑姑']);
+    this.relationPathMap.set('妈妈的兄弟', ['舅舅']);
+    this.relationPathMap.set('妈妈的姐妹', ['姨妈']);
 
     this.relationPathMap.set('爷爷的兄弟', ['伯公', '叔公']);
     this.relationPathMap.set('爷爷的姐妹', ['姑婆']);

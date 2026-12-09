@@ -90,7 +90,7 @@ function Kinship() {
               <h3 className="text-xl font-bold mb-2 font-serif text-foreground">功能特点</h3>
               <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                 <li>正向查询：输入关系链，返回称呼（如：爸爸的爸爸 → 爷爷）</li>
-                <li className="text-green-600">反向查询：输入关系链，返回称呼（如：爷爷的儿子 → 爸爸）</li>
+                <li>歧义提示：无法确定长幼时，同时展示两种称呼（如：舅舅的儿子 → 表哥（弟））</li>
                 <li>支持同义词：父亲、爸、爹等都会映射到"爸爸"</li>
                 <li>支持复杂关系：支持多步关系链计算</li>
               </ul>
@@ -107,7 +107,7 @@ function Kinship() {
                 <li>表亲：表哥、表弟、表姐、表妹（父亲姐妹、母亲兄弟姐妹的子女）</li>
                 <li>侄辈甥辈：侄子、侄女、外甥、外甥女</li>
                 <li>姻亲：岳父、岳母、公公、婆婆、女婿、儿媳、嫂子、弟媳、姐夫、妹夫等</li>
-                <li>其他远亲：伯祖父、叔祖父、姑祖母、舅公、姨婆等</li>
+                <li>其他远亲：伯公、叔公、姑婆、舅公、姨婆等</li>
               </ul>
             </div>
 
