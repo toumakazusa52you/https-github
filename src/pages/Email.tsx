@@ -53,7 +53,8 @@ function Email() {
 
   // ============ 校验 ============
   const phoneOk = /^\d{11}$/.test(phone);
-  const codeOk = /^\d{6}$/.test(code);
+  // 演示模式：已验证后，验证码只要填了（≥1位）就视为有效；正式环境改成 /^\d{6}$/
+  const codeOk = verifiedPhone ? code.length >= 1 : /^\d{6}$/.test(code);
 
   const validateEmail = (v: string) => {
     if (!v) return false;
@@ -343,9 +344,9 @@ function Email() {
               {/* 协议 + 确认 */}
               <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in space-y-3">
                 <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} disabled={locked}
-                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary disabled:cursor-not-allowed" />
-                  <span className={`text-sm leading-relaxed ${locked ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
+                  <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)}
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary" />
+                  <span className="text-sm leading-relaxed">
                     我已阅读、理解并同意
                     <button type="button" onClick={(e) => { e.preventDefault(); setShowAgreement(true); }}
                       className="text-primary hover:underline ml-1">
@@ -354,18 +355,18 @@ function Email() {
                   </span>
                 </label>
                 <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={confirm1} onChange={(e) => setConfirm1(e.target.checked)} disabled={locked}
-                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary disabled:cursor-not-allowed" />
+                  <input type="checkbox" checked={confirm1} onChange={(e) => setConfirm1(e.target.checked)}
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary" />
                   <span className="text-sm text-muted-foreground leading-relaxed">本人已阅读、理解并完全同意上述《匿名信函服务使用协议》的全部内容</span>
                 </label>
                 <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={confirm2} onChange={(e) => setConfirm2(e.target.checked)} disabled={locked}
-                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary disabled:cursor-not-allowed" />
+                  <input type="checkbox" checked={confirm2} onChange={(e) => setConfirm2(e.target.checked)}
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary" />
                   <span className="text-sm text-muted-foreground leading-relaxed">本人确认，将要发送的信函内容符合协议约定的保证与承诺</span>
                 </label>
                 <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={confirm3} onChange={(e) => setConfirm3(e.target.checked)} disabled={locked}
-                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary disabled:cursor-not-allowed" />
+                  <input type="checkbox" checked={confirm3} onChange={(e) => setConfirm3(e.target.checked)}
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary" />
                   <span className="text-sm text-muted-foreground leading-relaxed">本人理解并接受，若违反协议将独立承担一切法律后果</span>
                 </label>
               </div>
