@@ -238,7 +238,10 @@ function Email() {
             <div className="w-10 h-0.5 bg-gradient-to-l from-transparent to-secondary" />
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground font-serif">一封匿名信</h1>
-          <p className="text-muted-foreground mt-2">如果<span className="text-primary font-bold text-lg drop-shadow-sm">只有一封信</span> 你会写给谁</p>
+          <p className="text-muted-foreground mt-2">
+            如果<span className="text-primary font-bold text-lg drop-shadow-sm">只有一封信</span> 你会写给谁
+            <span className="inline-block ml-3 px-2 py-0.5 text-xs bg-primary/10 text-primary rounded-full align-middle">一人限发一封</span>
+          </p>
         </div>
 
         <div className="max-w-2xl mx-auto space-y-6">
