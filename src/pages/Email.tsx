@@ -58,11 +58,18 @@ function Email() {
   const validateEmail = (v: string) => {
     if (!v) return false;
     const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-    setEmailError(ok ? '' : '邮箱格式不正确');
     return ok;
   };
 
   const emailOk = validateEmail(email);
+
+  // 单独 effect 同步错误提示（不在 render 里 setState）
+  useEffect(() => {
+    if (!email) setEmailError('');
+    else if (!emailOk) setEmailError('邮箱格式不正确');
+    else setEmailError('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [email]);
 
   const contentLen = content.length;
   const contentOk = contentLen >= MIN_CONTENT && contentLen <= MAX_CONTENT;
@@ -290,11 +297,7 @@ function Email() {
                       type="email"
                       value={email}
                       disabled={locked}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        validateEmail(e.target.value);
-                      }}
-                      onBlur={() => validateEmail(email)}
+                      onChange={(e) => setEmail(e.target.value)}
                       className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${
                         emailError ? 'border-red-500' : 'border-border'
                       } ${locked ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}`}
