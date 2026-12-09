@@ -133,9 +133,8 @@ function Overview() {
           </h1>
           <p className="text-muted-foreground mt-3 text-lg">实用工具，助您新春无忧</p>
           
-          {/* 公告按钮和登录状态 */}
-          <div className="absolute top-0 right-0 flex flex-col items-end gap-2">
-            {/* 公告按钮 */}
+          {/* 公告按钮 */}
+          <div className="absolute top-0 right-0">
             <button
               onClick={() => {
                 setShowAnnouncement(true);
@@ -150,32 +149,6 @@ function Overview() {
             >
               公告
             </button>
-            
-            {/* 登录状态显示 */}
-            {isLoggedIn ? (
-              <div className="flex items-center gap-2 bg-primary/5 px-3 py-1 rounded-full">
-                <User className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium">{userInfo?.nickname || '用户'}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleLogout}
-                  className="h-6 w-6 p-0 text-muted-foreground hover:text-primary"
-                >
-                  <LogOut className="w-4 h-4" />
-                </Button>
-              </div>
-            ) : (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLogin}
-                className="bg-primary/5 hover:bg-primary/10"
-              >
-                <User className="w-4 h-4 mr-1" />
-                登录
-              </Button>
-            )}
           </div>
         </div>
 
