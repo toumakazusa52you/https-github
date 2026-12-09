@@ -674,15 +674,15 @@ export class KinshipLogic {
     this.relationPathMap.set('妈妈的兄弟', ['舅舅', '舅父']);
     this.relationPathMap.set('妈妈的姐妹', ['姨妈', '姨母', '阿姨']);
 
-    this.relationPathMap.set('爷爷的兄弟', ['伯祖父', '叔祖父']);
-    this.relationPathMap.set('爷爷的姐妹', ['姑祖母']);
+    this.relationPathMap.set('爷爷的兄弟', ['伯公', '叔公']);
+    this.relationPathMap.set('爷爷的姐妹', ['姑婆']);
     this.relationPathMap.set('奶奶的兄弟', ['舅公']);
     this.relationPathMap.set('奶奶的姐妹', ['姨婆']);
 
-    this.relationPathMap.set('外公的兄弟', ['外伯祖父', '外叔祖父']);
-    this.relationPathMap.set('外公的姐妹', ['外姑祖母']);
-    this.relationPathMap.set('外婆的兄弟', ['外舅公']);
-    this.relationPathMap.set('外婆的姐妹', ['外姨婆']);
+    this.relationPathMap.set('外公的兄弟', ['伯公', '叔公']);
+    this.relationPathMap.set('外公的姐妹', ['姑婆']);
+    this.relationPathMap.set('外婆的兄弟', ['舅公']);
+    this.relationPathMap.set('外婆的姐妹', ['姨婆']);
 
     this.relationPathMap.set('伯伯的儿子', ['堂哥', '堂弟']);
     this.relationPathMap.set('伯伯的女儿', ['堂姐', '堂妹']);
@@ -729,7 +729,10 @@ export class KinshipLogic {
     const directMatch = normalized.join('');
     if (this.relationMap.has(directMatch)) return directMatch;
     const pathKey = normalized.join('的');
-    if (this.relationPathMap.has(pathKey)) return this.relationPathMap.get(pathKey)![0];
+    if (this.relationPathMap.has(pathKey)) {
+      const options = this.relationPathMap.get(pathKey)!;
+      return options.join('或');
+    }
     let current = '自己';
     for (const rel of normalized) {
       const next = this.calculateSingleStep(current, rel);
@@ -801,9 +804,9 @@ export class KinshipLogic {
     const info = this.relationMap.get(step);
     if (!info) return null;
     switch (info.relation) {
-      case 'older-brother': return '伯祖父';
-      case 'younger-brother': return '叔祖父';
-      case 'older-sister': case 'younger-sister': return '姑祖母';
+      case 'older-brother': return '伯公';
+      case 'younger-brother': return '叔公';
+      case 'older-sister': case 'younger-sister': return '姑婆';
       case 'son': return '爸爸或叔叔或伯伯';
       case 'daughter': return '姑姑';
       case 'wife': return '奶奶';
@@ -828,9 +831,9 @@ export class KinshipLogic {
     const info = this.relationMap.get(step);
     if (!info) return null;
     switch (info.relation) {
-      case 'older-brother': return '外伯祖父';
-      case 'younger-brother': return '外叔祖父';
-      case 'older-sister': case 'younger-sister': return '外姑祖母';
+      case 'older-brother': return '伯公';
+      case 'younger-brother': return '叔公';
+      case 'older-sister': case 'younger-sister': return '姑婆';
       case 'son': return '舅舅';
       case 'daughter': return '姨妈';
       case 'wife': return '外婆';
@@ -842,8 +845,8 @@ export class KinshipLogic {
     const info = this.relationMap.get(step);
     if (!info) return null;
     switch (info.relation) {
-      case 'older-brother': case 'younger-brother': return '外舅公';
-      case 'older-sister': case 'younger-sister': return '外姨婆';
+      case 'older-brother': case 'younger-brother': return '舅公';
+      case 'older-sister': case 'younger-sister': return '姨婆';
       case 'son': return '舅舅';
       case 'daughter': return '姨妈';
       case 'husband': return '外公';
@@ -942,11 +945,30 @@ export class KinshipLogic {
     return null;
   }
 
+  private formatAmbiguousResult(result: string): string {
+    if (!result.includes('或')) return result;
+    const parts = result.split('或').map(s => s.trim()).filter(Boolean);
+    if (parts.length === 2) {
+      // "表哥或表弟" -> "表哥（弟）"，"堂姐或堂妹" -> "堂姐（妹）"
+      const first = parts[0];
+      const second = parts[1];
+      // 取第二个词的最后一个字（去掉相同前缀）
+      const suffix = second.length > 0 ? second.slice(-1) : '';
+      // 如果第一个词也以这个字结尾，就不重复
+      if (suffix && !first.endsWith(suffix)) {
+        return `${first}（${suffix}）`;
+      }
+      return `${first}（${second}）`;
+    }
+    // 三个及以上，用 / 分隔
+    return result.replace(/或/g, '/');
+  }
+
   public getRelationship(chain: string[]): string {
     try {
       const cleaned = this.cleanChain(chain);
       const result = this.calculateChain(cleaned);
-      if (result) return result.includes('或') ? result.split('或')[0] : result;
+      if (result) return this.formatAmbiguousResult(result);
       return '未知关系';
     } catch {
       return '计算错误';

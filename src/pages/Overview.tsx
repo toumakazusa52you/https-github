@@ -117,7 +117,7 @@ function Overview() {
         <div className="text-center mb-12 animate-fade-in">
           <div className="inline-flex items-center gap-3 mb-4">
             <div className="w-12 h-0.5 bg-gradient-to-r from-transparent to-secondary" />
-            <span className="text-secondary text-sm tracking-widest">马年大吉</span>
+            <span className="text-secondary text-sm tracking-widest">羊年大吉</span>
             <div className="w-12 h-0.5 bg-gradient-to-l from-transparent to-secondary" />
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground font-serif">
@@ -125,8 +125,24 @@ function Overview() {
           </h1>
           <p className="text-muted-foreground mt-3 text-lg">实用工具，助您新春无忧</p>
           
-          {/* 登录状态和公告按钮 */}
-          <div className="absolute top-0 right-0 flex items-center gap-3">
+          {/* 公告按钮和登录状态 */}
+          <div className="absolute top-0 right-0 flex flex-col items-end gap-2">
+            {/* 公告按钮 */}
+            <button
+              onClick={() => {
+                setShowAnnouncement(true);
+              }}
+              className="px-4 py-2 bg-transparent text-black rounded-2xl hover:bg-black/10 transition-all duration-200 font-medium text-sm hover:shadow-lg antialiased subpixel-antialiased"
+              style={{
+                WebkitFontSmoothing: 'antialiased',
+                MozOsxFontSmoothing: 'grayscale',
+                boxShadow: 'inset 0 0 0 1px rgba(0, 0, 0, 1)'
+              }}
+              title="查看公告"
+            >
+              公告
+            </button>
+            
             {/* 登录状态显示 */}
             {isLoggedIn ? (
               <div className="flex items-center gap-2 bg-primary/5 px-3 py-1 rounded-full">
@@ -152,22 +168,6 @@ function Overview() {
                 登录
               </Button>
             )}
-            
-            {/* 公告按钮 */}
-            <button
-              onClick={() => {
-                setShowAnnouncement(true);
-              }}
-              className="px-4 py-2 bg-transparent text-black rounded-2xl hover:bg-black/10 transition-all duration-200 font-medium text-sm hover:shadow-lg antialiased subpixel-antialiased"
-              style={{
-                WebkitFontSmoothing: 'antialiased',
-                MozOsxFontSmoothing: 'grayscale',
-                boxShadow: 'inset 0 0 0 1px rgba(0, 0, 0, 1)'
-              }}
-              title="查看公告"
-            >
-              公告
-            </button>
           </div>
         </div>
 
