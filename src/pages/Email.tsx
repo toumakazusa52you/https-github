@@ -258,10 +258,8 @@ function Email() {
               <div className="text-5xl mb-3">🧧</div>
               <h2 className="text-xl font-bold text-primary mb-2">信件已寄出</h2>
               <p className="text-muted-foreground text-sm">它会悄悄抵达那个你想告诉的人。</p>
-              <p className="text-muted-foreground text-sm mb-6">愿它被温柔阅读。</p>
-              <button onClick={handleReset} className="px-6 py-3 rounded-full font-bold bg-primary text-white hover:bg-primary/90 transition-colors">
-                再写一封
-              </button>
+              <p className="text-muted-foreground text-sm mb-4">愿它被温柔阅读。</p>
+              <p className="text-xs text-primary bg-primary/10 rounded-full px-3 py-1 inline-block">🫧 一人限发一封</p>
             </div>
           )}
 
