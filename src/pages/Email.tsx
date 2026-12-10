@@ -56,6 +56,8 @@ function Email() {
   const [emailError, setEmailError] = useState('');
   const [content, setContent] = useState('');
   const [contentError, setContentError] = useState('');
+  const [recvEmail, setRecvEmail] = useState('');
+  const [recvEmailError, setRecvEmailError] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sendSuccess, setSendSuccess] = useState(false);
   const [showAgreement, setShowAgreement] = useState(false);
@@ -91,6 +93,7 @@ function Email() {
   // ============ 校验 ============
   const emailOk = EMAIL_RE.test(email.trim());
   const codeOk = /^\d{6}$/.test(code);
+  const recvOk = EMAIL_RE.test(recvEmail.trim());
 
   // 邮箱错误提示
   useEffect(() => {
@@ -110,11 +113,19 @@ function Email() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content]);
 
+  useEffect(() => {
+    if (!recvEmail) setRecvEmailError('');
+    else if (!recvOk) setRecvEmailError('收件人邮箱格式不正确');
+    else setRecvEmailError('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recvEmail]);
+
   // ============ 按钮可用态 ============
   const canSend =
     ACTIVITY_ON &&
     !!verifiedEmail &&
     emailOk &&
+    recvOk &&
     contentOk &&
     agreed &&
     !isSending &&
@@ -180,6 +191,8 @@ function Email() {
     setEmailError('');
     setContent('');
     setContentError('');
+    setRecvEmail('');
+    setRecvEmailError('');
     setAgreed(false);
     setSendSuccess(false);
     localStorage.removeItem(STORAGE_KEY);
@@ -203,7 +216,7 @@ function Email() {
 
     setIsSending(true);
     try {
-      const { data } = await postJson(SUBMIT_URL, { email: verifiedEmail, code, content });
+      const { data } = await postJson(SUBMIT_URL, { email: verifiedEmail, code, content, recvEmail: recvEmail.trim() });
 
       // 按后端 code 分支处理
       if (data.code === 0) {
@@ -358,6 +371,21 @@ function Email() {
                   </div>
                 )}
                 <div className="space-y-4">
+                  <div>
+                    <label className="block text-base sm:text-lg font-semibold text-primary mb-1.5">收件人邮箱</label>
+                    <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
+                      填写你想寄给的人的邮箱；信件匿名发出，对方看不到你的邮箱。
+                    </p>
+                    <input
+                      type="email"
+                      value={recvEmail}
+                      disabled={locked}
+                      onChange={(e) => setRecvEmail(e.target.value)}
+                      className={`w-full min-h-[48px] p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 touch-manipulation ${locked ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'} ${recvEmailError && !locked ? 'border-red-500' : ''}`}
+                      placeholder="请输入收件人邮箱"
+                    />
+                    {recvEmailError && !locked && <p className="text-red-500 text-xs mt-1">{recvEmailError}</p>}
+                  </div>
                   <div>
                     <label className="block text-sm font-medium mb-2">
                       信件内容 <span className="text-muted-foreground">（{MIN_CONTENT}–{MAX_CONTENT} 字）</span>
