@@ -175,8 +175,10 @@ function Email() {
     setContent('');
     setContentError('');
     setAgreed(false);
+    setSendSuccess(false);
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(AGREED_KEY);
+    localStorage.removeItem(SENT_KEY);
     if (cooldownRef.current) {
       window.clearInterval(cooldownRef.current);
       cooldownRef.current = null;
@@ -268,7 +270,16 @@ function Email() {
               <h2 className="text-xl font-bold text-primary mb-2">信件已寄出</h2>
               <p className="text-muted-foreground text-sm">它会悄悄抵达那个你想告诉的人。</p>
               <p className="text-muted-foreground text-sm mb-4">愿它被温柔阅读。</p>
-              <p className="text-xs text-primary bg-primary/10 rounded-full px-3 py-1 inline-block">🫧 一人限发一封</p>
+              <p className="text-xs text-primary bg-primary/10 rounded-full px-3 py-1 inline-block mb-4">🫧 一人限发一封</p>
+              <div>
+                <button
+                  onClick={handleReset}
+                  type="button"
+                  className="px-5 py-2 rounded-full text-sm bg-white border border-border text-muted-foreground hover:text-foreground hover:border-primary transition-colors"
+                >
+                  重置（测试用）
+                </button>
+              </div>
             </div>
           )}
 
@@ -410,7 +421,7 @@ function Email() {
               </div>
 
               {/* 提交按钮 */}
-              <div className="flex justify-center items-center gap-3">
+              <div className="text-center">
                 <button
                   onClick={handleSend}
                   disabled={!canSend}
@@ -421,13 +432,6 @@ function Email() {
                   }`}
                 >
                   {isSending ? '寄出中...' : '寄 出 信 件'}
-                </button>
-                <button
-                  onClick={handleReset}
-                  type="button"
-                  className="px-5 py-4 rounded-full font-bold tracking-widest bg-white border border-border text-muted-foreground hover:text-foreground hover:border-primary transition-colors"
-                >
-                  重置
                 </button>
               </div>
 
