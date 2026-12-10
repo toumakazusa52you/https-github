@@ -16,6 +16,8 @@ const SUBMIT_URL = `${API_BASE}/submitLetter`;
 const CODE_URL = `${API_BASE}/getCode`;
 const VERIFY_URL = `${API_BASE}/verifyCode`;
 const STORAGE_KEY = 'letter_verified_email';
+const DRAFT_EMAIL_KEY = 'letter_email_draft';
+const DRAFT_SENT_KEY = 'letter_code_sent';
 const AGREED_KEY = 'letter_agreed';
 const SENT_KEY = 'letter_sent';
 const COOLDOWN_SEC = 60;
@@ -54,6 +56,7 @@ function Email() {
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
   const [codeSent, setCodeSent] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [verifyError, setVerifyError] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [sendingCode, setSendingCode] = useState(false);
   const [emailError, setEmailError] = useState('');
@@ -75,6 +78,11 @@ function Email() {
     if (savedEmail) {
       setVerifiedEmail(savedEmail);
       setEmail(savedEmail);
+    } else {
+      // 未验证：从 sessionStorage 临时恢复邮箱与“已发码”草稿（关闭标签页自动清除）
+      const draftEmail = sessionStorage.getItem(DRAFT_EMAIL_KEY);
+      if (draftEmail) setEmail(draftEmail);
+      if (sessionStorage.getItem(DRAFT_SENT_KEY) === 'true') setCodeSent(true);
     }
     // 2. 恢复已发信状态（一人限发一封，刷新也不能再发）
     if (localStorage.getItem(SENT_KEY) === 'true') {
@@ -146,6 +154,9 @@ function Email() {
         // 仅代表验证码邮件已发出，等待用户填写并通过 /verifyCode 校验，此时并未验证身份
         setCodeSent(true);
         setCode('');
+        setVerifyError('');
+        sessionStorage.setItem(DRAFT_EMAIL_KEY, email.trim());
+        sessionStorage.setItem(DRAFT_SENT_KEY, 'true');
       } else {
         // 发送失败：不置待填码
         alert(data.msg || '验证码发送失败，请稍后重试');
@@ -179,20 +190,23 @@ function Email() {
     if (verifiedEmail || verifying || !codeSent) return;
     if (!emailOk) return;
     if (!codeOk) {
-      alert('请输入邮件中的 6 位数字验证码');
+      setVerifyError('请输入邮件中的 6 位数字验证码');
       return;
     }
     setVerifying(true);
+    setVerifyError('');
     try {
       const { ok, data } = await postJson(VERIFY_URL, { email: email.trim(), code });
       if (ok && data.code === 0) {
         setVerifiedEmail(email.trim());
         localStorage.setItem(STORAGE_KEY, email.trim());
+        sessionStorage.removeItem(DRAFT_EMAIL_KEY);
+        sessionStorage.removeItem(DRAFT_SENT_KEY);
       } else {
-        alert(data.msg || '验证失败，请重试');
+        setVerifyError(data.msg || '验证失败，请重试');
       }
     } catch (err) {
-      alert(isAbortErr(err) ? '请求超时，请检查网络后重试' : '网络异常，验证失败，请稍后重试');
+      setVerifyError(isAbortErr(err) ? '请求超时，请检查网络后重试' : '网络异常，验证失败，请稍后重试');
     } finally {
       setVerifying(false);
     }
@@ -203,7 +217,10 @@ function Email() {
     setCodeSent(false);
     setEmail('');
     setCode('');
+    setVerifyError('');
     localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(DRAFT_EMAIL_KEY);
+    sessionStorage.removeItem(DRAFT_SENT_KEY);
     if (cooldownRef.current) {
       window.clearInterval(cooldownRef.current);
       cooldownRef.current = null;
@@ -217,6 +234,7 @@ function Email() {
     setCode('');
     setVerifiedEmail(null);
     setCodeSent(false);
+    setVerifyError('');
     setEmailError('');
     setContent('');
     setContentError('');
@@ -227,6 +245,8 @@ function Email() {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(AGREED_KEY);
     localStorage.removeItem(SENT_KEY);
+    sessionStorage.removeItem(DRAFT_EMAIL_KEY);
+    sessionStorage.removeItem(DRAFT_SENT_KEY);
     if (cooldownRef.current) {
       window.clearInterval(cooldownRef.current);
       cooldownRef.current = null;
@@ -347,7 +367,7 @@ function Email() {
                       type="email"
                       value={email}
                       disabled={emailLocked}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => { setEmail(e.target.value); setVerifyError(''); }}
                       onBlur={() => {
                         if (email && !emailOk) alert('邮箱格式不正确');
                       }}
@@ -367,7 +387,7 @@ function Email() {
                         maxLength={6}
                         value={code}
                         disabled={isVerified}
-                        onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setVerifyError(''); }}
                         className={`flex-1 min-h-[48px] p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 touch-manipulation ${isVerified ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'}`}
                         placeholder="查看邮件，输入 6 位验证码"
                       />
@@ -407,6 +427,9 @@ function Email() {
                         </button>
                       )}
                     </div>
+                    {verifyError && !isVerified && (
+                      <p className="text-red-500 text-xs mt-1">{verifyError}</p>
+                    )}
                     {codeSent && !isVerified && cooldown > 0 && (
                       <p className="text-xs text-muted-foreground mt-2">{cooldown}s 后可重新获取</p>
                     )}
