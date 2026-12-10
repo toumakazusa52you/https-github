@@ -165,6 +165,25 @@ function Email() {
     setCooldown(0);
   };
 
+  // ============ 重置表单 ============
+  const handleReset = () => {
+    setPhone('');
+    setCode('');
+    setVerifiedPhone(null);
+    setEmail('');
+    setEmailError('');
+    setContent('');
+    setContentError('');
+    setAgreed(false);
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(AGREED_KEY);
+    if (cooldownRef.current) {
+      window.clearInterval(cooldownRef.current);
+      cooldownRef.current = null;
+    }
+    setCooldown(0);
+  };
+
   // ============ 提交 ============
   const handleSend = async () => {
     if (!canSend) {
@@ -391,7 +410,7 @@ function Email() {
               </div>
 
               {/* 提交按钮 */}
-              <div className="text-center">
+              <div className="flex justify-center items-center gap-3">
                 <button
                   onClick={handleSend}
                   disabled={!canSend}
@@ -402,6 +421,13 @@ function Email() {
                   }`}
                 >
                   {isSending ? '寄出中...' : '寄 出 信 件'}
+                </button>
+                <button
+                  onClick={handleReset}
+                  type="button"
+                  className="px-5 py-4 rounded-full font-bold tracking-widest bg-white border border-border text-muted-foreground hover:text-foreground hover:border-primary transition-colors"
+                >
+                  重置
                 </button>
               </div>
 
