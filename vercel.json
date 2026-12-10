@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://letter-api.toumakazusa2420.workers.dev/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

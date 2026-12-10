@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/dialog";
 
 // ============ 配置 ============
-const API_BASE = 'https://letter-api.toumakazusa2420.workers.dev';
+// 走 Vercel 同源反代（/api/* → Cloudflare Worker），避开 workers.dev 在国内被 DNS 污染
+const API_BASE = '/api';
 const SUBMIT_URL = `${API_BASE}/submitLetter`;
 const CODE_URL = `${API_BASE}/getCode`;
 const STORAGE_KEY = 'letter_verified_email';
@@ -23,12 +24,35 @@ const ACTIVITY_ON = true; // 活动总开关
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// 带超时的 POST JSON 请求，避免网络挂起时界面一直卡在等待状态
+async function postJson(url: string, payload: unknown, timeoutMs = 15000) {
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+function isAbortErr(err: unknown) {
+  return err instanceof DOMException && err.name === 'AbortError';
+}
+
 function Email() {
   // ============ 状态 ============
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const [sendingCode, setSendingCode] = useState(false);
   const [emailError, setEmailError] = useState('');
   const [content, setContent] = useState('');
   const [contentError, setContentError] = useState('');
@@ -98,40 +122,27 @@ function Email() {
 
   // ============ 获取验证码（真实 POST /getCode，验证码通过邮件下发） ============
   const handleSendCode = async () => {
-    if (cooldown > 0 || verifiedEmail) return;
+    if (cooldown > 0 || verifiedEmail || sendingCode) return;
     if (!emailOk) return;
-    setCooldown(1); // 先禁用按钮
+    setSendingCode(true);
 
     try {
-      const res = await fetch(CODE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.code === 0) {
+      const { ok, data } = await postJson(CODE_URL, { email: email.trim() });
+      if (ok && data.code === 0) {
         // 验证码已通过邮件发送，前端不接收验证码明文；标记待填码
         setVerifiedEmail(email.trim());
         localStorage.setItem(STORAGE_KEY, email.trim());
       } else {
-        // 发送失败：恢复按钮，不置已验证
-        setCooldown(0);
-        if (cooldownRef.current) {
-          window.clearInterval(cooldownRef.current);
-          cooldownRef.current = null;
-        }
+        // 发送失败：不置已验证
         alert(data.msg || '验证码发送失败，请稍后重试');
         return;
       }
     } catch (err) {
       console.warn('getCode 请求失败:', err);
-      setCooldown(0);
-      if (cooldownRef.current) {
-        window.clearInterval(cooldownRef.current);
-        cooldownRef.current = null;
-      }
-      alert('网络异常，验证码发送失败，请稍后重试');
+      alert(isAbortErr(err) ? '请求超时，请检查网络后重试' : '网络异常，验证码发送失败，请稍后重试');
       return;
+    } finally {
+      setSendingCode(false);
     }
 
     // 60s 倒计时
@@ -192,12 +203,7 @@ function Email() {
 
     setIsSending(true);
     try {
-      const res = await fetch(SUBMIT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email: verifiedEmail, code, content }),
-      });
-      const data = await res.json().catch(() => ({ code: -1, msg: '服务器异常' }));
+      const { data } = await postJson(SUBMIT_URL, { email: verifiedEmail, code, content });
 
       // 按后端 code 分支处理
       if (data.code === 0) {
@@ -212,8 +218,8 @@ function Email() {
         }
         alert(msg);
       }
-    } catch {
-      alert('网络异常，请稍后重试');
+    } catch (err) {
+      alert(isAbortErr(err) ? '请求超时，请检查网络后重试' : '网络异常，请稍后重试');
     } finally {
       setIsSending(false);
     }
@@ -320,14 +326,14 @@ function Email() {
                       <button
                         type="button"
                         onClick={handleSendCode}
-                        disabled={!!verifiedEmail || !emailOk || cooldown > 0}
+                        disabled={!!verifiedEmail || sendingCode || !emailOk || cooldown > 0}
                         className={`min-h-[48px] px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors touch-manipulation ${
-                          verifiedEmail || !emailOk || cooldown > 0
+                          verifiedEmail || sendingCode || !emailOk || cooldown > 0
                             ? 'bg-muted text-muted-foreground cursor-not-allowed'
                             : 'bg-primary text-white hover:bg-primary/90'
                         }`}
                       >
-                        {verifiedEmail ? '已验证' : cooldown > 0 ? `${cooldown}s 后重发` : '获取验证码'}
+                        {verifiedEmail ? '已验证' : sendingCode ? '发送中…' : cooldown > 0 ? `${cooldown}s 后重发` : '获取验证码'}
                       </button>
                     </div>
                   </div>
