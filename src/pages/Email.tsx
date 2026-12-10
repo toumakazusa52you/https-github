@@ -229,33 +229,33 @@ function Email() {
   const locked = ACTIVITY_ON && !verifiedEmail;
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-foreground p-4 sm:p-8 relative overflow-hidden">
+    <div className="min-h-screen bg-[#F8F9FA] text-foreground p-3 sm:p-8 relative overflow-hidden">
       <CloudDecoration />
       <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-secondary/30 to-transparent" />
 
       <div className="relative z-10">
-        <Link to="/" className="inline-flex items-center gap-2 mb-8 text-muted-foreground hover:text-primary transition-colors group">
+        <Link to="/" className="inline-flex items-center gap-2 mb-5 sm:mb-8 text-muted-foreground hover:text-primary transition-colors group">
           <svg className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           返回首页
         </Link>
 
-        <div className="text-center mb-10 animate-fade-in">
+        <div className="text-center mb-6 sm:mb-10 animate-fade-in">
           <div className="inline-flex items-center gap-3 mb-3">
             <div className="w-10 h-0.5 bg-gradient-to-r from-transparent to-secondary" />
             <span className="text-secondary text-sm tracking-widest">特别的人</span>
             <div className="w-10 h-0.5 bg-gradient-to-l from-transparent to-secondary" />
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground font-serif">一封匿名信</h1>
-          <p className="text-muted-foreground mt-2">
-            如果<span className="text-primary font-bold text-lg drop-shadow-sm">只有一封信</span> 你会写给谁
-            <span className="inline-block ml-3 px-2 py-0.5 text-xs bg-primary/10 text-primary rounded-full align-middle">一人限发一封</span>
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-foreground font-serif">一封匿名信</h1>
+          <p className="text-muted-foreground mt-2 text-sm sm:text-base">
+            如果<span className="text-primary font-bold text-base sm:text-lg drop-shadow-sm">只有一封信</span> 你会写给谁
+            <span className="inline-block ml-1 sm:ml-3 px-2 py-0.5 text-xs bg-primary/10 text-primary rounded-full align-middle">一人限发一封</span>
           </p>
         </div>
 
-        <div className="max-w-2xl mx-auto space-y-6">
+        <div className="max-w-2xl mx-auto space-y-4 sm:space-y-6">
           {/* 活动关闭 */}
           {!ACTIVITY_ON && (
             <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center">
@@ -286,7 +286,7 @@ function Email() {
           {ACTIVITY_ON && !sendSuccess && (
             <>
               {/* 邮箱 + 验证码 */}
-              <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in">
+              <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm animate-fade-in">
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium mb-2">你的邮箱</label>
@@ -298,29 +298,30 @@ function Email() {
                       onBlur={() => {
                         if (email && !emailOk) alert('邮箱格式不正确');
                       }}
-                      className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${verifiedEmail ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'} ${emailError && !verifiedEmail ? 'border-red-500' : ''}`}
+                      className={`w-full min-h-[48px] p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 touch-manipulation ${verifiedEmail ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'} ${emailError && !verifiedEmail ? 'border-red-500' : ''}`}
                       placeholder="请输入邮箱，用于接收验证码和匿名信"
                     />
                     {emailError && !verifiedEmail && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-2">验证码</label>
-                    <div className="flex gap-3">
+                    <div className="flex flex-col sm:flex-row gap-3">
                       <input
                         type="text"
                         inputMode="numeric"
+                        autoComplete="one-time-code"
                         maxLength={6}
                         value={code}
                         disabled={!!verifiedEmail}
                         onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                        className={`flex-1 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${verifiedEmail ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'}`}
+                        className={`flex-1 min-h-[48px] p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 touch-manipulation ${verifiedEmail ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'}`}
                         placeholder="查看邮件，输入 6 位验证码"
                       />
                       <button
                         type="button"
                         onClick={handleSendCode}
                         disabled={!!verifiedEmail || !emailOk || cooldown > 0}
-                        className={`px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors ${
+                        className={`min-h-[48px] px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors touch-manipulation ${
                           verifiedEmail || !emailOk || cooldown > 0
                             ? 'bg-muted text-muted-foreground cursor-not-allowed'
                             : 'bg-primary text-white hover:bg-primary/90'
@@ -340,7 +341,7 @@ function Email() {
               </div>
 
               {/* 信件内容 */}
-              <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in">
+              <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm animate-fade-in">
                 {locked && (
                   <div className="text-sm text-muted-foreground mb-3 flex items-center gap-2">
                     <span>🔒</span>
@@ -359,7 +360,7 @@ function Email() {
                         const v = e.target.value.slice(0, MAX_CONTENT);
                         setContent(v);
                       }}
-                      className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[180px] resize-none ${
+                      className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[180px] resize-none touch-manipulation ${
                         contentError && contentLen > 0 ? 'border-red-500' : 'border-border'
                       } ${locked ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}`}
                       placeholder={locked ? '请先完成邮箱验证' : '在这里写下你的心声...'}
@@ -383,7 +384,7 @@ function Email() {
               </div>
 
               {/* 协议勾选 */}
-              <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in">
+              <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm animate-fade-in">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -393,7 +394,7 @@ function Email() {
                       if (e.target.checked) localStorage.setItem(AGREED_KEY, 'true');
                       else localStorage.removeItem(AGREED_KEY);
                     }}
-                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                    className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary touch-manipulation"
                   />
                   <span className="text-sm leading-relaxed">
                     我已阅读、理解并同意
@@ -410,7 +411,7 @@ function Email() {
                 <button
                   onClick={handleSend}
                   disabled={!canSend}
-                  className={`px-10 py-4 rounded-full font-bold transition-colors tracking-widest ${
+                  className={`w-full sm:w-auto min-h-[52px] px-10 py-4 rounded-full font-bold transition-colors tracking-widest touch-manipulation ${
                     canSend
                       ? 'bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/25'
                       : 'bg-muted text-muted-foreground cursor-not-allowed'
