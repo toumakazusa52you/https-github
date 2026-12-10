@@ -13,7 +13,7 @@ import {
 const API_BASE = 'https://letter-api.toumakazusa2420.workers.dev';
 const SUBMIT_URL = `${API_BASE}/submitLetter`;
 const CODE_URL = `${API_BASE}/getCode`;
-const STORAGE_KEY = 'letter_verified_phone';
+const STORAGE_KEY = 'letter_verified_email';
 const AGREED_KEY = 'letter_agreed';
 const SENT_KEY = 'letter_sent';
 const COOLDOWN_SEC = 60;
@@ -21,14 +21,14 @@ const MIN_CONTENT = 3;
 const MAX_CONTENT = 500;
 const ACTIVITY_ON = true; // 活动总开关
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function Email() {
   // ============ 状态 ============
-  const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
-  const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
-  const [cooldown, setCooldown] = useState(0);
   const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
   const [emailError, setEmailError] = useState('');
   const [content, setContent] = useState('');
   const [contentError, setContentError] = useState('');
@@ -41,12 +41,11 @@ function Email() {
 
   // ============ 初始化 ============
   useEffect(() => {
-    // 1. 恢复已验证手机号（不恢复信件内容和 code 输入）
-    const savedPhone = localStorage.getItem(STORAGE_KEY);
-    if (savedPhone) {
-      setVerifiedPhone(savedPhone);
-      setPhone(savedPhone);
-      setCode('123456'); // 演示/刷新兜底 mock code
+    // 1. 恢复已验证邮箱（不恢复信件内容和 code 输入）
+    const savedEmail = localStorage.getItem(STORAGE_KEY);
+    if (savedEmail) {
+      setVerifiedEmail(savedEmail);
+      setEmail(savedEmail);
     }
     // 2. 恢复已发信状态（一人限发一封，刷新也不能再发）
     if (localStorage.getItem(SENT_KEY) === 'true') {
@@ -66,14 +65,8 @@ function Email() {
   }, []);
 
   // ============ 校验 ============
-  const phoneOk = /^\d{11}$/.test(phone);
+  const emailOk = EMAIL_RE.test(email.trim());
   const codeOk = /^\d{6}$/.test(code);
-
-  const validateEmail = (v: string) => {
-    if (!v) return false;
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-  };
-  const emailOk = validateEmail(email);
 
   // 邮箱错误提示
   useEffect(() => {
@@ -96,46 +89,49 @@ function Email() {
   // ============ 按钮可用态 ============
   const canSend =
     ACTIVITY_ON &&
-    !!verifiedPhone &&
-    (verifiedPhone ? true : codeOk) &&  // 已验证后跳过 codeOk（刷新后 code 不缓存）
+    !!verifiedEmail &&
     emailOk &&
     contentOk &&
     agreed &&
     !isSending &&
     !sendSuccess;
 
-  // ============ 获取验证码（真实 POST /getCode + 降级演示模式） ============
+  // ============ 获取验证码（真实 POST /getCode，验证码通过邮件下发） ============
   const handleSendCode = async () => {
-    if (cooldown > 0 || verifiedPhone) return;
-    if (!phoneOk) return;
+    if (cooldown > 0 || verifiedEmail) return;
+    if (!emailOk) return;
     setCooldown(1); // 先禁用按钮
 
-    let useMockCode = false;
     try {
       const res = await fetch(CODE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ email: email.trim() }),
       });
       const data = await res.json().catch(() => ({}));
-      // 后端返回 { verifyCode: 'xxxxxx', ... }
-      if (res.ok && data.verifyCode) {
-        setCode(String(data.verifyCode).slice(0, 6));
-        setVerifiedPhone(phone);
-        localStorage.setItem(STORAGE_KEY, phone);
+      if (res.ok && data.code === 0) {
+        // 验证码已通过邮件发送，前端不接收验证码明文；标记待填码
+        setVerifiedEmail(email.trim());
+        localStorage.setItem(STORAGE_KEY, email.trim());
       } else {
-        useMockCode = true;
+        // 发送失败：恢复按钮，不置已验证
+        setCooldown(0);
+        if (cooldownRef.current) {
+          window.clearInterval(cooldownRef.current);
+          cooldownRef.current = null;
+        }
+        alert(data.msg || '验证码发送失败，请稍后重试');
+        return;
       }
     } catch (err) {
-      console.warn('getCode 接口未上线或请求失败，进入演示模式:', err);
-      useMockCode = true;
-    }
-
-    if (useMockCode) {
-      const MOCK_CODE = '123456';
-      setCode(MOCK_CODE);
-      setVerifiedPhone(phone);
-      localStorage.setItem(STORAGE_KEY, phone);
+      console.warn('getCode 请求失败:', err);
+      setCooldown(0);
+      if (cooldownRef.current) {
+        window.clearInterval(cooldownRef.current);
+        cooldownRef.current = null;
+      }
+      alert('网络异常，验证码发送失败，请稍后重试');
+      return;
     }
 
     // 60s 倒计时
@@ -154,8 +150,8 @@ function Email() {
   };
 
   const handleLogout = () => {
-    setVerifiedPhone(null);
-    setPhone('');
+    setVerifiedEmail(null);
+    setEmail('');
     setCode('');
     localStorage.removeItem(STORAGE_KEY);
     if (cooldownRef.current) {
@@ -167,10 +163,9 @@ function Email() {
 
   // ============ 重置表单 ============
   const handleReset = () => {
-    setPhone('');
-    setCode('');
-    setVerifiedPhone(null);
     setEmail('');
+    setCode('');
+    setVerifiedEmail(null);
     setEmailError('');
     setContent('');
     setContentError('');
@@ -200,7 +195,7 @@ function Email() {
       const res = await fetch(SUBMIT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ phone: verifiedPhone, code, email: email.trim(), content }),
+        body: JSON.stringify({ email: verifiedEmail, code, content }),
       });
       const data = await res.json().catch(() => ({ code: -1, msg: '服务器异常' }));
 
@@ -217,7 +212,7 @@ function Email() {
         }
         alert(msg);
       }
-    } catch (err: any) {
+    } catch {
       alert('网络异常，请稍后重试');
     } finally {
       setIsSending(false);
@@ -225,8 +220,13 @@ function Email() {
   };
 
   // ============ 渲染 ============
-  const maskPhone = (p: string) => p.slice(0, 3) + '****' + p.slice(7);
-  const locked = ACTIVITY_ON && !verifiedPhone;
+  const maskEmail = (e: string) => {
+    const [name, domain] = e.split('@');
+    if (!domain) return e;
+    const head = name.slice(0, 2);
+    return `${head}***@${domain}`;
+  };
+  const locked = ACTIVITY_ON && !verifiedEmail;
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-foreground p-4 sm:p-8 relative overflow-hidden">
@@ -285,24 +285,23 @@ function Email() {
 
           {ACTIVITY_ON && !sendSuccess && (
             <>
-              {/* 手机号 + 验证码 */}
+              {/* 邮箱 + 验证码 */}
               <div className="bg-white rounded-xl p-6 shadow-sm animate-fade-in">
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">手机号码</label>
+                    <label className="block text-sm font-medium mb-2">你的邮箱</label>
                     <input
-                      type="tel"
-                      inputMode="numeric"
-                      maxLength={11}
-                      value={phone}
-                      disabled={!!verifiedPhone}
-                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 11))}
+                      type="email"
+                      value={email}
+                      disabled={!!verifiedEmail}
+                      onChange={(e) => setEmail(e.target.value)}
                       onBlur={() => {
-                        if (phone && !phoneOk) alert('手机号应为 11 位数字');
+                        if (email && !emailOk) alert('邮箱格式不正确');
                       }}
-                      className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${verifiedPhone ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'}`}
-                      placeholder="请输入 11 位手机号"
+                      className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${verifiedEmail ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'} ${emailError && !verifiedEmail ? 'border-red-500' : ''}`}
+                      placeholder="请输入邮箱，用于接收验证码和匿名信"
                     />
+                    {emailError && !verifiedEmail && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-2">验证码</label>
@@ -312,28 +311,28 @@ function Email() {
                         inputMode="numeric"
                         maxLength={6}
                         value={code}
-                        disabled={!!verifiedPhone}
+                        disabled={!!verifiedEmail}
                         onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                        className={`flex-1 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${verifiedPhone ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'}`}
-                        placeholder="6 位数字验证码"
+                        className={`flex-1 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${verifiedEmail ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'}`}
+                        placeholder="查看邮件，输入 6 位验证码"
                       />
                       <button
                         type="button"
                         onClick={handleSendCode}
-                        disabled={!!verifiedPhone || !phoneOk || cooldown > 0}
+                        disabled={!!verifiedEmail || !emailOk || cooldown > 0}
                         className={`px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors ${
-                          verifiedPhone || !phoneOk || cooldown > 0
+                          verifiedEmail || !emailOk || cooldown > 0
                             ? 'bg-muted text-muted-foreground cursor-not-allowed'
                             : 'bg-primary text-white hover:bg-primary/90'
                         }`}
                       >
-                        {verifiedPhone ? '已验证' : cooldown > 0 ? `${cooldown}s 后重发` : '获取验证码'}
+                        {verifiedEmail ? '已验证' : cooldown > 0 ? `${cooldown}s 后重发` : '获取验证码'}
                       </button>
                     </div>
                   </div>
-                  {verifiedPhone && (
+                  {verifiedEmail && (
                     <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-4 py-2">
-                      <span className="text-sm text-green-700">✓ 手机号 {maskPhone(verifiedPhone)} 已验证</span>
+                      <span className="text-sm text-green-700">✓ 邮箱 {maskEmail(verifiedEmail)} 已验证</span>
                       <button onClick={handleLogout} className="text-xs text-green-600 hover:underline">退出</button>
                     </div>
                   )}
@@ -345,24 +344,10 @@ function Email() {
                 {locked && (
                   <div className="text-sm text-muted-foreground mb-3 flex items-center gap-2">
                     <span>🔒</span>
-                    <span>请先完成手机号验证</span>
+                    <span>请先完成邮箱验证</span>
                   </div>
                 )}
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">收件人邮箱</label>
-                    <input
-                      type="email"
-                      value={email}
-                      disabled={locked}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 ${
-                        emailError ? 'border-red-500' : 'border-border'
-                      } ${locked ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}`}
-                      placeholder={locked ? '完成手机号验证后可填写' : '请输入收件人邮箱地址'}
-                    />
-                    {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
-                  </div>
                   <div>
                     <label className="block text-sm font-medium mb-2">
                       信件内容 <span className="text-muted-foreground">（{MIN_CONTENT}–{MAX_CONTENT} 字）</span>
@@ -377,7 +362,7 @@ function Email() {
                       className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[180px] resize-none ${
                         contentError && contentLen > 0 ? 'border-red-500' : 'border-border'
                       } ${locked ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}`}
-                      placeholder={locked ? '请先完成手机号验证' : '在这里写下你的心声...'}
+                      placeholder={locked ? '请先完成邮箱验证' : '在这里写下你的心声...'}
                     />
                     <div className="flex items-center justify-between mt-1">
                       {contentError ? (
@@ -436,7 +421,7 @@ function Email() {
               </div>
 
               <footer className="text-center text-xs text-muted-foreground leading-relaxed pt-2 pb-4">
-                信件仅通过对方邮箱投递 · 不记录任何身份信息<br/>
+                信件仅通过邮箱投递 · 不记录额外身份信息<br/>
                 如有骚扰或滥用请联系站点管理员
               </footer>
             </>
@@ -460,7 +445,7 @@ function Email() {
                     <div className="space-y-2">
                       <p>1.1 本服务为新春限时、免费非盈利项目，为用户提供通过互联网向指定电子邮箱发送匿名信函的技术通道。服务提供方为Tsiwy，是中立的技术服务提供者。</p>
                       <p>1.2 您确认并保证：您是具有完全民事行为能力的自然人。若您不具备前述资格，请勿使用本服务。</p>
-                      <p>1.3 您理解，本服务的"匿名"特性指技术层面对外隐去您的身份标识，Tsiwy后台将留存您提交的手机号、收件邮箱、信件全文，留存信息仅用于违规内容核查、固定违规证据，不会用于其他无关用途；该匿名特性不能免除您作为信息内容发布者应承担的全部法律责任。</p>
+                      <p>1.3 您理解，本服务的"匿名"特性指技术层面对外隐去您的身份标识，Tsiwy后台将留存您提交的邮箱、信件内容，留存信息仅用于违规内容核查、固定违规证据，不会用于其他无关用途；该匿名特性不能免除您作为信息内容发布者应承担的全部法律责任。</p>
                     </div>
                   </div>
 

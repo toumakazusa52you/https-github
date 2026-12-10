@@ -13,6 +13,9 @@ dist-ssr
 *.local
 .env
 
+# 后端 Worker 副本，不属于前端仓库
+worker.js
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
