@@ -14,6 +14,7 @@ import {
 const API_BASE = '/api';
 const SUBMIT_URL = `${API_BASE}/submitLetter`;
 const CODE_URL = `${API_BASE}/getCode`;
+const VERIFY_URL = `${API_BASE}/verifyCode`;
 const STORAGE_KEY = 'letter_verified_email';
 const AGREED_KEY = 'letter_agreed';
 const SENT_KEY = 'letter_sent';
@@ -51,6 +52,8 @@ function Email() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
+  const [codeSent, setCodeSent] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [sendingCode, setSendingCode] = useState(false);
   const [emailError, setEmailError] = useState('');
@@ -140,11 +143,11 @@ function Email() {
     try {
       const { ok, data } = await postJson(CODE_URL, { email: email.trim() });
       if (ok && data.code === 0) {
-        // 验证码已通过邮件发送，前端不接收验证码明文；标记待填码
-        setVerifiedEmail(email.trim());
-        localStorage.setItem(STORAGE_KEY, email.trim());
+        // 仅代表验证码邮件已发出，等待用户填写并通过 /verifyCode 校验，此时并未验证身份
+        setCodeSent(true);
+        setCode('');
       } else {
-        // 发送失败：不置已验证
+        // 发送失败：不置待填码
         alert(data.msg || '验证码发送失败，请稍后重试');
         return;
       }
@@ -171,8 +174,33 @@ function Email() {
     }, 1000);
   };
 
+  // ============ 校验验证码（比对通过后才算身份验证，解锁表单） ============
+  const handleVerify = async () => {
+    if (verifiedEmail || verifying || !codeSent) return;
+    if (!emailOk) return;
+    if (!codeOk) {
+      alert('请输入邮件中的 6 位数字验证码');
+      return;
+    }
+    setVerifying(true);
+    try {
+      const { ok, data } = await postJson(VERIFY_URL, { email: email.trim(), code });
+      if (ok && data.code === 0) {
+        setVerifiedEmail(email.trim());
+        localStorage.setItem(STORAGE_KEY, email.trim());
+      } else {
+        alert(data.msg || '验证失败，请重试');
+      }
+    } catch (err) {
+      alert(isAbortErr(err) ? '请求超时，请检查网络后重试' : '网络异常，验证失败，请稍后重试');
+    } finally {
+      setVerifying(false);
+    }
+  };
+
   const handleLogout = () => {
     setVerifiedEmail(null);
+    setCodeSent(false);
     setEmail('');
     setCode('');
     localStorage.removeItem(STORAGE_KEY);
@@ -188,6 +216,7 @@ function Email() {
     setEmail('');
     setCode('');
     setVerifiedEmail(null);
+    setCodeSent(false);
     setEmailError('');
     setContent('');
     setContentError('');
@@ -246,6 +275,8 @@ function Email() {
     return `${head}***@${domain}`;
   };
   const locked = ACTIVITY_ON && !verifiedEmail;
+  const isVerified = !!verifiedEmail;
+  const emailLocked = isVerified || codeSent;
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-foreground p-3 sm:p-8 relative overflow-hidden">
@@ -315,18 +346,19 @@ function Email() {
                     <input
                       type="email"
                       value={email}
-                      disabled={!!verifiedEmail}
+                      disabled={emailLocked}
                       onChange={(e) => setEmail(e.target.value)}
                       onBlur={() => {
                         if (email && !emailOk) alert('邮箱格式不正确');
                       }}
-                      className={`w-full min-h-[48px] p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 touch-manipulation ${verifiedEmail ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'} ${emailError && !verifiedEmail ? 'border-red-500' : ''}`}
+                      className={`w-full min-h-[48px] p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 touch-manipulation ${emailLocked ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'} ${emailError && !emailLocked ? 'border-red-500' : ''}`}
                       placeholder="请输入本人邮箱，用于接收验证码"
                     />
-                    {emailError && !verifiedEmail && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
+                    {emailError && !emailLocked && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-2">验证码</label>
+                    <p className="text-xs text-muted-foreground mb-2 leading-relaxed">填写邮件中的 6 位数字验证码，验证通过后才能写信。</p>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <input
                         type="text"
@@ -334,24 +366,59 @@ function Email() {
                         autoComplete="one-time-code"
                         maxLength={6}
                         value={code}
-                        disabled={!!verifiedEmail}
+                        disabled={isVerified}
                         onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                        className={`flex-1 min-h-[48px] p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 touch-manipulation ${verifiedEmail ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'}`}
+                        className={`flex-1 min-h-[48px] p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 touch-manipulation ${isVerified ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'}`}
                         placeholder="查看邮件，输入 6 位验证码"
                       />
+                      {isVerified ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="min-h-[48px] px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors touch-manipulation bg-muted text-muted-foreground cursor-not-allowed"
+                        >
+                          已验证
+                        </button>
+                      ) : codeSent ? (
+                        <button
+                          type="button"
+                          onClick={handleVerify}
+                          disabled={verifying || !codeOk}
+                          className={`min-h-[48px] px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors touch-manipulation ${
+                            verifying || !codeOk
+                              ? 'bg-muted text-muted-foreground cursor-not-allowed'
+                              : 'bg-primary text-white hover:bg-primary/90'
+                          }`}
+                        >
+                          {verifying ? '验证中…' : '验 证'}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleSendCode}
+                          disabled={sendingCode || !emailOk || cooldown > 0}
+                          className={`min-h-[48px] px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors touch-manipulation ${
+                            sendingCode || !emailOk || cooldown > 0
+                              ? 'bg-muted text-muted-foreground cursor-not-allowed'
+                              : 'bg-primary text-white hover:bg-primary/90'
+                          }`}
+                        >
+                          {sendingCode ? '发送中…' : cooldown > 0 ? `${cooldown}s 后重发` : '获取验证码'}
+                        </button>
+                      )}
+                    </div>
+                    {codeSent && !isVerified && cooldown > 0 && (
+                      <p className="text-xs text-muted-foreground mt-2">{cooldown}s 后可重新获取</p>
+                    )}
+                    {codeSent && !isVerified && cooldown === 0 && (
                       <button
                         type="button"
                         onClick={handleSendCode}
-                        disabled={!!verifiedEmail || sendingCode || !emailOk || cooldown > 0}
-                        className={`min-h-[48px] px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors touch-manipulation ${
-                          verifiedEmail || sendingCode || !emailOk || cooldown > 0
-                            ? 'bg-muted text-muted-foreground cursor-not-allowed'
-                            : 'bg-primary text-white hover:bg-primary/90'
-                        }`}
+                        className="text-xs text-primary hover:underline mt-2"
                       >
-                        {verifiedEmail ? '已验证' : sendingCode ? '发送中…' : cooldown > 0 ? `${cooldown}s 后重发` : '获取验证码'}
+                        重新获取验证码
                       </button>
-                    </div>
+                    )}
                   </div>
                   {verifiedEmail && (
                     <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-4 py-2">
