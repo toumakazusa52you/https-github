@@ -295,7 +295,10 @@ function Email() {
               <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm animate-fade-in">
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">你的邮箱</label>
+                    <label className="block text-base sm:text-lg font-semibold text-primary mb-1.5">你的邮箱</label>
+                    <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
+                      该邮箱仅用于本人身份验证、接收登录验证码；发出的是匿名信，不会对外暴露你的邮箱。
+                    </p>
                     <input
                       type="email"
                       value={email}
@@ -305,7 +308,7 @@ function Email() {
                         if (email && !emailOk) alert('邮箱格式不正确');
                       }}
                       className={`w-full min-h-[48px] p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 touch-manipulation ${verifiedEmail ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'border-border'} ${emailError && !verifiedEmail ? 'border-red-500' : ''}`}
-                      placeholder="请输入邮箱，用于接收验证码和匿名信"
+                      placeholder="请输入本人邮箱，用于接收验证码"
                     />
                     {emailError && !verifiedEmail && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
                   </div>
